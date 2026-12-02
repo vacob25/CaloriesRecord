@@ -81,6 +81,9 @@ export function ProfileScreen() {
         <button type="button" onClick={tour.start} className="mt-3 flex min-h-11 w-full items-center justify-center text-[15px] font-semibold text-green-dark">
           Rivedi il tutorial
         </button>
+        <Link to="/palestra/scheda-coach" className="flex min-h-11 items-center justify-center text-[15px] font-semibold text-green-dark">
+          Scheda del coach
+        </Link>
         <Link to="/privacy" className="flex min-h-11 items-center justify-center text-[15px] font-semibold text-green-dark">
           Privacy
         </Link>

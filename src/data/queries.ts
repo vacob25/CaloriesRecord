@@ -69,6 +69,8 @@ import type { ReminderSetting } from '../lib/reminders'
 import { buildExerciseList, type Exercise } from '../lib/exercises'
 import type { PlanExercise } from '../lib/workoutPlans'
 import { deleteWeight, listWeights, recentWeightsUntil, saveWeight } from './weights'
+import { deleteCoachProgram, listCoachPrograms, readLocalCopy, saveCoachProgram } from './coachPrograms'
+import type { CoachProgram } from '../lib/coachProgram'
 
 /**
  * Hook dei dati condivisi tra le feature (componente → hook → data/*.ts → Supabase).
@@ -95,12 +97,36 @@ export const queryKeys = {
   userExercises: ['user_exercises'] as const,
   plans: ['workout_plans'] as const,
   plan: (id: string) => ['workout_plans', 'detail', id] as const,
+  coachPrograms: ['coach_programs'] as const,
   reminders: ['reminder_settings'] as const,
   reminderHistory: (today: string) => ['reminder_settings', 'history', today] as const,
   /** Statistiche: dipendono da voci, target e pesate (stanno sotto meal_entries per le voci). */
   stats: ['meal_entries', 'stats'] as const,
   /** Tutte le valutazioni di ricalibrazione (prefisso). */
   tdee: ['tdee_estimates'] as const,
+}
+
+/**
+ * Schede del coach (ADR-093). Si parte dalla copia sul dispositivo (vecchia per definizione: si riscarica subito) così
+ * in palestra senza rete la scheda si vede lo stesso; con la rete vale il database.
+ */
+export function useCoachPrograms() {
+  return useQuery({
+    queryKey: queryKeys.coachPrograms,
+    queryFn: listCoachPrograms,
+    staleTime: QUERY_STALE_LONG_MS,
+    initialData: readLocalCopy,
+    initialDataUpdatedAt: 0,
+  })
+}
+
+export function useCoachProgramActions() {
+  const client = useQueryClient()
+  const refresh = () => client.invalidateQueries({ queryKey: queryKeys.coachPrograms })
+  return {
+    save: useMutation({ mutationFn: (program: CoachProgram) => saveCoachProgram(program), onSettled: refresh }),
+    remove: useMutation({ mutationFn: (id: string) => deleteCoachProgram(id), onSettled: refresh }),
+  }
 }
 
 /** Libreria esercizi (Fase 3): catalogo globale + copie personali, già uniti. Il catalogo cambia solo con una migrazione: resta fresco a lungo. */

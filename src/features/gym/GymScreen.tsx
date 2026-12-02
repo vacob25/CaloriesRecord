@@ -36,6 +36,7 @@ export function GymScreen() {
           title="Schede"
           hint={plans.data ? (active === 0 ? 'Crea la tua prima scheda' : active === 1 ? '1 scheda attiva' : `${active} schede attive`) : 'Giorni, esercizi, serie e ripetizioni'}
         />
+        <HubLink to="/palestra/scheda-coach" title="Scheda del coach" hint="Il blocco del tuo coach: settimane, sedute, note e guida" />
         <HubLink to="/palestra/esercizi" title="Esercizi" hint="Cerca per gruppo muscolare o attrezzo, aggiungi note, crea i tuoi" />
       </div>
     </>

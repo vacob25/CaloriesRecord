@@ -25,3 +25,6 @@ dev-dist
 dist-e2e
 test-results
 playwright-report
+
+# Dati personali fuori da git (scheda del coach da importare nell’app, ADR-093)
+private/
