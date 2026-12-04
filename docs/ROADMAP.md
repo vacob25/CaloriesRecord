@@ -218,7 +218,7 @@ Accettazione:
 - La CI gira su ogni PR senza segreti e senza toccare il progetto reale; se fallisce, il report è scaricabile.
 
 ## Step 38 · Scheda del coach, parte A (richiesta dell'utente del 2/12/2026, ADR-093)
-Fare: migrazione 019 (`coach_programs`); Palestra → Scheda del coach: import del file JSON, tab Panoramica (obiettivi, settimana di oggi, avanzamento, prossimo allenamento), Settimane (S1-S6), Sedute (esercizi apribili, superserie raggruppate, valori della settimana scelta), Guida, Check-in (solo testi); ricerca; copia per l'uso senza rete. Passaggi tuoi: applicare la 019 sul progetto reale ed eseguire `rls_two_users.sql`; importare il file della scheda dall'iPhone. Poi: parte B (check-in, vita, WhatsApp, video) e parte C (foto sul dispositivo, promemoria della domenica, "Avvia questa seduta").
+Fare: migrazione 019 (`coach_programs`); Palestra → Scheda del coach: import del file JSON, tab Panoramica (obiettivi, settimana di oggi, avanzamento, prossimo allenamento), Settimane (S1-S6), Sedute (esercizi apribili, superserie raggruppate, valori della settimana scelta), Guida, Check-in (solo testi); ricerca; copia per l'uso senza rete. Passaggi tuoi: importare il file della scheda dall'iPhone (la 019 l'ho applicata io il 4/12/2026; resta facoltativo `rls_two_users.sql` sul progetto reale). Poi: parte B (check-in, vita, WhatsApp, video) e parte C (foto sul dispositivo, promemoria della domenica, "Avvia questa seduta").
 Accettazione:
 - Le serie settimanali calcolate dalle sedute coincidono con la tabella della scheda; lo stesso per il volume di ogni seduta.
 - In S3 il primo esercizio del lunedì è Box jump 4×3; in S6 è il salto con contromovimento 3×3 e gli altri esercizi hanno le serie dello scarico.
