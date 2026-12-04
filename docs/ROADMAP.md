@@ -217,6 +217,14 @@ Accettazione:
 - `npm run test:e2e` passa da zero seguendo `tests/e2e/README.md`; ogni test parte da un database pulito e non dipende dall'ordine.
 - La CI gira su ogni PR senza segreti e senza toccare il progetto reale; se fallisce, il report è scaricabile.
 
+## Step 40 · Scheda del coach, parte C: allenarsi dalla scheda (richiesta dell'utente del 4/12/2026, ADR-095)
+Fare: "Inizia allenamento" propone la scheda del coach con scelta di settimana e seduta; l'allenamento si precompila con esercizi, serie, ripetizioni e recupero di quella settimana e con RIR, tempo, superserie e note nella nota dell'esercizio; "Avvia questa seduta" in Panoramica e Sedute. Nessuna migrazione. Restano della parte C: foto del 10 gennaio (solo sul dispositivo) e promemoria della domenica.
+Accettazione:
+- Da Inizia allenamento si sceglie la scheda del coach, S3 e Lunedì: il primo esercizio è "Box jump" 4×3; in S6 il salto è 3×3 e le serie degli altri esercizi sono ridotte dalle regole dello scarico.
+- Serie, ripetizioni e recupero dell'allenamento coincidono con la tab Sedute della stessa settimana; RIR, tempo e superserie si leggono nella nota di ogni esercizio.
+- Gli esercizi senza corrispondenza nell'elenco si creano una volta sola; il secondo allenamento della stessa seduta mostra "Ultima volta" e propone i pesi.
+- Il tasto "Avvia questa seduta" apre la schermata con scheda, settimana e seduta già scelte; con un allenamento già in corso propone di riprenderlo.
+
 ## Step 39 · Scheda del coach, parte B: check-in (richiesta dell'utente del 2/12/2026, ADR-094)
 Fare: migrazione 020 (`coach_checkins`, `body_measurements`, `coach_video_checks`); tab Check-in con il modulo della settimana (peso medio dalle pesate di Peso, energia, sonno, dolore, performance, fatica, note, vita nelle settimane che la chiedono), "Condividi check-in" per WhatsApp, elenco dei check-in salvati, checklist dei video. Passaggi tuoi: reimportare il file della scheda aggiornato (ha le settimane della vita e i video come compiti); la 020 la applico io solo se me lo dici.
 Accettazione:

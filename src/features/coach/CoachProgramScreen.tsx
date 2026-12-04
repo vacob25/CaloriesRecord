@@ -56,10 +56,10 @@ export function CoachProgramScreen() {
       </>
     )
   }
-  return <ProgramView program={stored.program} />
+  return <ProgramView program={stored.program} storedId={stored.id} />
 }
 
-function ProgramView({ program }: { program: CoachProgram }) {
+function ProgramView({ program, storedId }: { program: CoachProgram; storedId: string }) {
   const today = useToday()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState('')
@@ -152,10 +152,10 @@ function ProgramView({ program }: { program: CoachProgram }) {
                 onChange={(value) => update({ sett: value })}
               />
             )}
-            {tab === 'panoramica' && <CoachOverview program={program} today={today} onOpenSession={(seduta, sett) => update({ tab: 'sedute', seduta, sett })} />}
+            {tab === 'panoramica' && <CoachOverview program={program} storedId={storedId} today={today} onOpenSession={(seduta, sett) => update({ tab: 'sedute', seduta, sett })} />}
             {tab === 'settimane' && <CoachWeeks program={program} week={week} currentWeek={currentWeek} />}
             {tab === 'sedute' && (
-              <CoachSessions program={program} week={week} sessionId={sessionId} onSessionChange={(seduta) => update({ seduta })} expanded={expanded} onToggle={toggle} />
+              <CoachSessions program={program} storedId={storedId} week={week} sessionId={sessionId} onSessionChange={(seduta) => update({ seduta })} expanded={expanded} onToggle={toggle} />
             )}
             {tab === 'guida' && <CoachGuide program={program} />}
             {tab === 'checkin' && <CoachCheckin program={program} today={today} week={week} currentWeek={currentWeek} />}

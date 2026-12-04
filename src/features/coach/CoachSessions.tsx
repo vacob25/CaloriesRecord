@@ -1,8 +1,11 @@
+import { Link } from 'react-router-dom'
+
 import { effectiveExercise, groupBySuperset, sessionVolume, type CoachExercise, type CoachProgram, type EffectiveExercise } from '../../lib/coachProgram'
 import { Callout, Card, Chip, Lead, Segmented } from './coachUi'
 
 interface Props {
   program: CoachProgram
+  storedId: string
   week: number
   sessionId: string
   onSessionChange: (id: string) => void
@@ -13,7 +16,7 @@ interface Props {
 const KIND_LABEL: Record<CoachExercise['kind'], string> = { main: 'Principale', isolation: 'Isolamento', jump: 'Salti' }
 
 /** Tab Sedute (pagine 3-5): riscaldamento, esercizi riga per riga con i valori della settimana scelta, volume, defaticamento. */
-export function CoachSessions({ program, week, sessionId, onSessionChange, expanded, onToggle }: Props) {
+export function CoachSessions({ program, storedId, week, sessionId, onSessionChange, expanded, onToggle }: Props) {
   const session = program.sessions.find((item) => item.id === sessionId) ?? program.sessions[0]
   if (!session) return null
   const items = session.exercises.map((exercise) => effectiveExercise(program, exercise, week))
@@ -39,6 +42,13 @@ export function CoachSessions({ program, week, sessionId, onSessionChange, expan
           {deload ? ' · scarico' : ''}
         </p>
       </div>
+
+      <Link
+        to={`/palestra/allenamento/nuovo?scheda=${encodeURIComponent(storedId)}&sett=${week}&seduta=${session.id}`}
+        className="flex min-h-11 w-full items-center justify-center rounded-button bg-green px-4 text-[15px] font-bold text-surface"
+      >
+        Avvia questa seduta (S{week})
+      </Link>
 
       <Callout>
         <Lead title="Riscaldamento ·" text={session.warmup} />
