@@ -217,6 +217,15 @@ Accettazione:
 - `npm run test:e2e` passa da zero seguendo `tests/e2e/README.md`; ogni test parte da un database pulito e non dipende dall'ordine.
 - La CI gira su ogni PR senza segreti e senza toccare il progetto reale; se fallisce, il report è scaricabile.
 
+## Step 39 · Scheda del coach, parte B: check-in (richiesta dell'utente del 2/12/2026, ADR-094)
+Fare: migrazione 020 (`coach_checkins`, `body_measurements`, `coach_video_checks`); tab Check-in con il modulo della settimana (peso medio dalle pesate di Peso, energia, sonno, dolore, performance, fatica, note, vita nelle settimane che la chiedono), "Condividi check-in" per WhatsApp, elenco dei check-in salvati, checklist dei video. Passaggi tuoi: reimportare il file della scheda aggiornato (ha le settimane della vita e i video come compiti); la 020 la applico io solo se me lo dici.
+Accettazione:
+- In S1 il peso medio è già scritto, preso dalle pesate della settimana, e si può cambiare.
+- Salvi il check-in, esci e rientri: i valori ci sono; salvandolo di nuovo non nasce un secondo check-in.
+- In S2, S4 e S6 compare la vita; dopo il salvataggio la misura è nello storico.
+- "Condividi check-in" apre il foglio di condivisione con il testo (solo i campi compilati).
+- Le spunte dei video restano dopo aver chiuso l'app.
+
 ## Step 38 · Scheda del coach, parte A (richiesta dell'utente del 2/12/2026, ADR-093)
 Fare: migrazione 019 (`coach_programs`); Palestra → Scheda del coach: import del file JSON, tab Panoramica (obiettivi, settimana di oggi, avanzamento, prossimo allenamento), Settimane (S1-S6), Sedute (esercizi apribili, superserie raggruppate, valori della settimana scelta), Guida, Check-in (solo testi); ricerca; copia per l'uso senza rete. Passaggi tuoi: importare il file della scheda dall'iPhone (la 019 l'ho applicata io il 4/12/2026; resta facoltativo `rls_two_users.sql` sul progetto reale). Poi: parte B (check-in, vita, WhatsApp, video) e parte C (foto sul dispositivo, promemoria della domenica, "Avvia questa seduta").
 Accettazione:

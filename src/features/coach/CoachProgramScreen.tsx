@@ -143,7 +143,7 @@ function ProgramView({ program }: { program: CoachProgram }) {
                 <Segmented label="Sezione" options={[...TABS]} value={tab} onChange={(value) => update({ tab: value })} />
               </div>
             </nav>
-            {(tab === 'settimane' || tab === 'sedute') && (
+            {(tab === 'settimane' || tab === 'sedute' || tab === 'checkin') && (
               <Segmented
                 label="Settimana"
                 options={program.weeks.map((item) => ({ value: item.number, label: `S${item.number}`, hint: item.number === currentWeek ? 'questa settimana' : undefined }))}
@@ -158,7 +158,7 @@ function ProgramView({ program }: { program: CoachProgram }) {
               <CoachSessions program={program} week={week} sessionId={sessionId} onSessionChange={(seduta) => update({ seduta })} expanded={expanded} onToggle={toggle} />
             )}
             {tab === 'guida' && <CoachGuide program={program} />}
-            {tab === 'checkin' && <CoachCheckin program={program} />}
+            {tab === 'checkin' && <CoachCheckin program={program} today={today} week={week} currentWeek={currentWeek} />}
           </>
         )}
       </div>

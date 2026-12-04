@@ -71,6 +71,8 @@ import type { PlanExercise } from '../lib/workoutPlans'
 import { deleteWeight, listWeights, recentWeightsUntil, saveWeight } from './weights'
 import { deleteCoachProgram, listCoachPrograms, readLocalCopy, saveCoachProgram } from './coachPrograms'
 import type { CoachProgram } from '../lib/coachProgram'
+import type { CheckinValues } from '../lib/coachCheckin'
+import { listCheckins, listVideoChecks, listWaist, saveCheckin, saveWaist, setVideoCheck } from './coachCheckins'
 
 /**
  * Hook dei dati condivisi tra le feature (componente → hook → data/*.ts → Supabase).
@@ -98,6 +100,9 @@ export const queryKeys = {
   plans: ['workout_plans'] as const,
   plan: (id: string) => ['workout_plans', 'detail', id] as const,
   coachPrograms: ['coach_programs'] as const,
+  coachCheckins: (programKey: string) => ['coach_checkins', programKey] as const,
+  waist: ['body_measurements'] as const,
+  videoChecks: (programKey: string) => ['coach_video_checks', programKey] as const,
   reminders: ['reminder_settings'] as const,
   reminderHistory: (today: string) => ['reminder_settings', 'history', today] as const,
   /** Statistiche: dipendono da voci, target e pesate (stanno sotto meal_entries per le voci). */
@@ -126,6 +131,49 @@ export function useCoachProgramActions() {
   return {
     save: useMutation({ mutationFn: (program: CoachProgram) => saveCoachProgram(program), onSettled: refresh }),
     remove: useMutation({ mutationFn: (id: string) => deleteCoachProgram(id), onSettled: refresh }),
+  }
+}
+
+/** Check-in della scheda del coach (ADR-094): salvati, circonferenza vita della settimana e video già mandati. */
+export function useCoachCheckins(programKey: string) {
+  return useQuery({ queryKey: queryKeys.coachCheckins(programKey), queryFn: () => listCheckins(programKey) })
+}
+
+export function useWaist(from: string, to: string) {
+  return useQuery({ queryKey: [...queryKeys.waist, from, to], queryFn: () => listWaist(from, to) })
+}
+
+export function useVideoChecks(programKey: string) {
+  return useQuery({ queryKey: queryKeys.videoChecks(programKey), queryFn: () => listVideoChecks(programKey) })
+}
+
+export function useCheckinActions(programKey: string) {
+  const client = useQueryClient()
+  return {
+    /** Salva il check-in e, se la settimana chiede la vita, la misura anche nello storico delle misure. */
+    save: useMutation({
+      mutationFn: async ({ week, values, waist }: { week: number; values: CheckinValues; waist: { day: string; cm: number } | null }) => {
+        await saveCheckin(programKey, week, values)
+        if (waist) await saveWaist(waist.day, waist.cm)
+      },
+      onSettled: () =>
+        Promise.all([
+          client.invalidateQueries({ queryKey: queryKeys.coachCheckins(programKey) }),
+          client.invalidateQueries({ queryKey: queryKeys.waist }),
+        ]),
+    }),
+    toggleVideo: useMutation({
+      mutationFn: ({ itemKey, done }: { itemKey: string; done: boolean }) => setVideoCheck(programKey, itemKey, done),
+      onMutate: async ({ itemKey, done }) => {
+        // Spunta subito, poi il database: se fallisce torna com'era (onError).
+        await client.cancelQueries({ queryKey: queryKeys.videoChecks(programKey) })
+        const previous = client.getQueryData<string[]>(queryKeys.videoChecks(programKey))
+        client.setQueryData<string[]>(queryKeys.videoChecks(programKey), (list = []) => (done ? [...new Set([...list, itemKey])] : list.filter((key) => key !== itemKey)))
+        return { previous }
+      },
+      onError: (_error, _vars, context) => client.setQueryData(queryKeys.videoChecks(programKey), context?.previous),
+      onSettled: () => client.invalidateQueries({ queryKey: queryKeys.videoChecks(programKey) }),
+    }),
   }
 }
 
