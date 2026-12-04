@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 
 import { Icon } from '../components/Icon'
+import { centerOf, prepareGymTransition } from '../features/gym-mode/gymTransition'
 import { activeNavItem, NAV_ITEMS } from './navItems'
 
 /**
@@ -23,6 +24,8 @@ export function BottomNav() {
             <li key={item.to} className="flex justify-center">
               <Link
                 to={item.to}
+                viewTransition={item.icon === 'gym'}
+                onClick={item.icon === 'gym' ? (event) => prepareGymTransition('enter', centerOf(event.currentTarget)) : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 className={
                   item.primary

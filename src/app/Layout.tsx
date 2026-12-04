@@ -4,6 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { OfflineBanner } from '../components/OfflineBanner'
 import { useProfile, useSetTutorialDone } from '../data/queries'
 import { nextStep, previousStep, isLastStep, TOUR_STEPS } from '../lib/tutorial'
+import { ActiveWorkoutBar } from '../features/gym-mode/ActiveWorkoutBar'
 import { BottomNav } from './BottomNav'
 import { TourContext } from './tour'
 import { TourPopup } from './TourPopup'
@@ -59,6 +60,7 @@ export function Layout() {
           <Outlet />
         </div>
       </main>
+      <ActiveWorkoutBar />
       <BottomNav />
       {open && (
         <TourPopup

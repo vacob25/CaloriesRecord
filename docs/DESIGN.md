@@ -119,6 +119,9 @@ Pagina pubblica, leggibile anche senza login (`/privacy`): avviso in testa "Test
 ### Palestra · Allenamento (Fase 5a)
 Pulsante principale "Inizia allenamento" / "Riprendi allenamento: <giorno>". Sessione: gruppo "Tempi" (durata, ultimo recupero), riga "Fatti · saltati · da fare · serie di lavoro", un riquadro per esercizio con stato Da fare/Fatto/Saltato (`aria-pressed`), righe serie con kg e rip. (salvati all'uscita dal campo), spunta ✓, tipo, "Togli", "+ Aggiungi serie", nota. "Termina allenamento" apre una conferma che elenca gli esercizi saltati; "Scarta" richiede due tocchi. Sessione conclusa: riepilogo in sola lettura.
 
+### Palestra · Modalità Palestra (Gym V2, ADR-096)
+Schermo intero senza la barra dell'app, tema scuro (`[data-gym]`, stessi nomi di token, valori scuri; accento ciano; **rosso e ambra riservati alla mappa muscolare**). Home Gym: X in alto verso Oggi, card "Oggi" con "Avvia", striscia Lun-Dom (palestra/calcio/partita/riposo, oggi evidenziato, il significato sta anche nel testo), statistiche con anello, segnaposto mappa, accessi a schede ed esercizi. Barra Home · Progressi · Scheda · Storico solo nelle schermate di primo livello. Numeri (kg, rip., timer) in font condensato con cifre di larghezza fissa. Nell'app principale la mini-barra "Allenamento in corso · mm:ss" sta sopra la barra inferiore.
+
 ## Stati comuni
 Caricamento = scheletro con la stessa forma del contenuto. Errore = messaggio + "Riprova". Vuoto = frase + azione. Offline = banner "Serve la connessione". L'avviso "Nuova versione disponibile" (Aggiorna / Dopo) sta sopra l'avviso "Aggiunto · Annulla": i due non si sovrappongono mai.
 

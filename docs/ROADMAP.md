@@ -217,6 +217,14 @@ Accettazione:
 - `npm run test:e2e` passa da zero seguendo `tests/e2e/README.md`; ogni test parte da un database pulito e non dipende dall'ordine.
 - La CI gira su ogni PR senza segreti e senza toccare il progetto reale; se fallisce, il report è scaricabile.
 
+## Step 41 · Gym V2, prompt 1: modalità Palestra (richiesta dell'utente del 4/12/2026, ADR-096)
+Fare: `GymLayout` senza barra inferiore, tema scuro scoped, animazione d'ingresso e d'uscita, Home Gym (Oggi dal piano, settimana, statistiche, segnaposto mappa), navigazione Home · Progressi · Scheda · Storico, mini-barra "Allenamento in corso". Seguono, ognuno con il tuo ok: 2 dati e motore, 3 allenamento attivo, 4 auto-chiusura, 5 mappa del corpo, 6 progressi, 7 rifinitura e QA.
+Accettazione:
+- Toccando Palestra la barra inferiore non c'è; la X della Home Gym riporta a Oggi anche con un allenamento attivo, che riappare nella mini-barra.
+- Le schermate della palestra sono scure, il resto dell'app no; rosso e ambra non compaiono nella palestra.
+- Con "riduci movimento" c'è solo una dissolvenza; il rientro entro 60 secondi usa l'animazione breve.
+- axe: 0 violazioni sulla Home Gym; aree toccabili ≥ 44 px.
+
 ## Step 40 · Scheda del coach, parte C: allenarsi dalla scheda (richiesta dell'utente del 4/12/2026, ADR-095)
 Fare: "Inizia allenamento" propone la scheda del coach con scelta di settimana e seduta; l'allenamento si precompila con esercizi, serie, ripetizioni e recupero di quella settimana e con RIR, tempo, superserie e note nella nota dell'esercizio; "Avvia questa seduta" in Panoramica e Sedute. Nessuna migrazione. Restano della parte C: foto del 10 gennaio (solo sul dispositivo) e promemoria della domenica.
 Accettazione:
