@@ -35,7 +35,7 @@ declare
   invited text := 'rls-invitato-' || gen_random_uuid() || '@example.invalid';
   tables text[] := array['profiles', 'foods', 'recipe_items', 'meal_entries', 'weight_logs', 'daily_targets', 'tdee_estimates'];
   -- Tabelle della migrazione 003 (step 14-15), controllate solo se esistono.
-  extra text[] := array['water_entries', 'drink_containers', 'meal_slots', 'push_subscriptions', 'reminder_settings', 'reminder_status', 'user_exercises', 'workout_plans', 'workout_days', 'workout_day_exercises', 'workout_sessions', 'workout_session_exercises', 'workout_sets'];
+  extra text[] := array['water_entries', 'drink_containers', 'meal_slots', 'push_subscriptions', 'reminder_settings', 'reminder_status', 'user_exercises', 'workout_plans', 'workout_days', 'workout_day_exercises', 'workout_sessions', 'workout_session_exercises', 'workout_sets', 'coach_programs'];
 begin
   -- ─── 0. Struttura ────────────────────────────────────────────────────────
   select count(*) into n from pg_tables where schemaname = 'public' and tablename = any (tables);
@@ -113,6 +113,9 @@ begin
     insert into public.workout_sessions (session_date, plan_name, day_name) values (current_date, 'Scheda di A', 'Push') returning id into a_session;
     insert into public.workout_session_exercises (session_id, exercise_name, equipment) values (a_session, 'Esercizio di A', 'machine') returning id into a_session_ex;
     insert into public.workout_sets (session_exercise_id, set_number, weight_kg, reps, done) values (a_session_ex, 1, 60, 8, true);
+  end if;
+  if 'coach_programs' = any (tables) then
+    insert into public.coach_programs (program_key, title, start_date, end_date, data) values ('blocco-di-a', 'Blocco di A', current_date, current_date + 41, '{"format": 1}');
   end if;
 
   foreach t in array tables loop
@@ -294,6 +297,16 @@ begin
     end;
     select count(*) into n from public.last_sets(array[]::uuid[], array[]::uuid[]);
     if n <> 0 then raise exception 'FALLITO: last_sets restituisce righe senza richiesta'; end if;
+  end if;
+  if 'coach_programs' = any (tables) then
+    begin
+      execute format('insert into public.coach_programs (user_id, program_key, title, start_date, end_date, data) values (%L, %L, %L, current_date, current_date, %L)', a, 'intruso', 'Intruso', '{}');
+      raise exception 'FALLITO: B ha inserito in coach_programs a nome di A';
+    exception when insufficient_privilege then null;
+    end;
+    update public.coach_programs set title = 'Modificato da B' where program_key = 'blocco-di-a';
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'FALLITO: B ha modificato il blocco del coach di A'; end if;
   end if;
 
   -- Migrazione 007: i pasti dell'utente (creati dal trigger alla creazione del profilo) sono protetti come il resto.
@@ -492,6 +505,9 @@ begin
       insert into public.workout_sessions (session_date) values (current_date) returning id into a_session;
       insert into public.workout_session_exercises (session_id, exercise_name, equipment) values (a_session, 'Esercizio di B', 'cable') returning id into a_session_ex;
       insert into public.workout_sets (session_exercise_id, set_number) values (a_session_ex, 1);
+    end if;
+    if 'coach_programs' = any (tables) then
+      insert into public.coach_programs (program_key, title, start_date, end_date, data) values ('blocco-di-b', 'Blocco di B', current_date, current_date, '{"format": 1}');
     end if;
     reset role;
     foreach t in array tables loop

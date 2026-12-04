@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { AddMealScreen } from '../features/add-meal/AddMealScreen'
+import { CoachProgramScreen } from '../features/coach/CoachProgramScreen'
+import { CoachProgramsScreen } from '../features/coach/CoachProgramsScreen'
 import { ExerciseFormScreen } from '../features/gym/ExerciseFormScreen'
 import { ExerciseScreen } from '../features/gym/ExerciseScreen'
 import { ExercisesScreen } from '../features/gym/ExercisesScreen'
@@ -77,6 +79,8 @@ export const router = createBrowserRouter([
       { path: 'palestra/schede/nuova', element: <PlanFormScreen /> },
       { path: 'palestra/schede/:planId', element: <PlanScreen /> },
       { path: 'palestra/schede/:planId/giorno/:dayId', element: <PlanDayScreen /> },
+      { path: 'palestra/scheda-coach', element: <CoachProgramsScreen /> },
+      { path: 'palestra/scheda-coach/:id', element: <CoachProgramScreen /> },
       { path: 'palestra/esercizi', element: <ExercisesScreen /> },
       { path: 'palestra/esercizi/nuovo', element: <ExerciseFormScreen mode="new" /> },
       { path: 'palestra/esercizi/:key', element: <ExerciseScreen /> },

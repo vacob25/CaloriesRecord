@@ -24,5 +24,6 @@ export const PRIVACY_DATA: Record<ExportTable, string> = {
   workout_sessions: 'I tuoi allenamenti: giorno, orario di inizio e fine, nome della scheda e del giorno, nota.',
   workout_session_exercises: 'Gli esercizi di ogni allenamento (nome, attrezzo e gruppi muscolari di quel momento), se fatti, saltati o da fare, e le note.',
   workout_sets: 'Le serie di ogni allenamento: tipo, peso, ripetizioni e se spuntate.',
+  coach_programs: 'Le schede del tuo coach che importi da file: settimane, sedute, esercizi, note e indicazioni del blocco.',
   reminder_settings: 'I promemoria dei pasti: quali sono attivi e a che ora (nei giorni feriali e nel weekend).',
 }

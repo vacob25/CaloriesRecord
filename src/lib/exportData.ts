@@ -22,6 +22,7 @@ export const EXPORT_TABLES = [
   'workout_sessions',
   'workout_session_exercises',
   'workout_sets',
+  'coach_programs',
 ] as const
 
 /** Tabelle che NON sono dati dell'utente (non si esportano), con il motivo. */

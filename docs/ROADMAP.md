@@ -217,6 +217,14 @@ Accettazione:
 - `npm run test:e2e` passa da zero seguendo `tests/e2e/README.md`; ogni test parte da un database pulito e non dipende dall'ordine.
 - La CI gira su ogni PR senza segreti e senza toccare il progetto reale; se fallisce, il report è scaricabile.
 
+## Step 38 · Scheda del coach, parte A (richiesta dell'utente del 2/12/2026, ADR-093)
+Fare: migrazione 019 (`coach_programs`); Palestra → Scheda del coach: import del file JSON, tab Panoramica (obiettivi, settimana di oggi, avanzamento, prossimo allenamento), Settimane (S1-S6), Sedute (esercizi apribili, superserie raggruppate, valori della settimana scelta), Guida, Check-in (solo testi); ricerca; copia per l'uso senza rete. Passaggi tuoi: importare il file della scheda dall'iPhone (la 019 l'ho applicata io il 4/12/2026; resta facoltativo `rls_two_users.sql` sul progetto reale). Poi: parte B (check-in, vita, WhatsApp, video) e parte C (foto sul dispositivo, promemoria della domenica, "Avvia questa seduta").
+Accettazione:
+- Le serie settimanali calcolate dalle sedute coincidono con la tabella della scheda; lo stesso per il volume di ogni seduta.
+- In S3 il primo esercizio del lunedì è Box jump 4×3; in S6 è il salto con contromovimento 3×3 e gli altri esercizi hanno le serie dello scarico.
+- Cercando una parola delle note si arriva all'esercizio aperto.
+- Senza rete, dopo averla aperta una volta, la scheda si vede lo stesso.
+
 ## Ritocco alla Fase 4 · Ripetizioni per serie e filtri (richiesta dell'utente del 21/10/2026, ADR-092)
 Fare: migrazione 018; nelle schede una riga per serie (ripetizioni a sinistra, chili a destra) con "+ Aggiungi serie"; filtro per attrezzo nel selettore degli esercizi; la libreria ricorda ricerca e filtri tornando indietro. Passaggi tuoi: nessuno (la 018 la applico io).
 Accettazione:

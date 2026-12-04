@@ -42,6 +42,8 @@ Dalla migrazione 007 controlla anche `meal_slots` (B non può inserire pasti a n
 
 **Da fare sul progetto reale (revisione #20, passaggio tuo):** la RLS reale è stata verificata l'ultima volta il 9/10 (migrazioni 002-005). Le migrazioni 006-010 sono provate in locale ma l'esito reale non è registrato. Dopo aver eseguito la 010: (1) SQL Editor → incolla ed esegui `supabase/checks/rls_two_users.sql`, esito atteso `RLS verificata: tutti i controlli superati`; (2) dal terminale `SUPABASE_URL=… SUPABASE_PUBLISHABLE_KEY=sb_publishable_… bash supabase/checks/no_session.sh`, esito atteso `Nessun dato senza sessione`. Poi scrivi qui l'esito con la data.
 
+4/12/2026, migrazione 019 (`coach_programs`) applicata sul progetto reale dal connettore Supabase: RLS attiva, 4 policy sulle proprie righe, permessi solo ad `authenticated` (select/insert/update/delete), nessun permesso ad `anon`, 0 tabelle senza RLS; advisor di sicurezza senza avvisi sulla tabella nuova. Lo script `rls_two_users.sql` completo è passato in locale (non rieseguito sul reale).
+
 Dal 19/10/2026 (ADR-082) lo script controlla anche che nessuna funzione trigger sia eseguibile da anon o authenticated (era il caso di `seed_meal_slots` prima della 010). Provato: fallisce prima della 010, passa dopo.
 Dal 19/10/2026 (ADR-079) controlla anche l'inserimento idempotente dell'app (`INSERT … ON CONFLICT (id) DO NOTHING`): B che passa l'id di una voce di A non scrive niente e non vede niente. Esito locale: superato.
 
