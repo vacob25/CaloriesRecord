@@ -120,6 +120,12 @@ export const coachProgramSchema = z
       columns: z.array(shortText).min(1),
       everyWeek: z.array(text).default([]),
       videos: z.array(text).default([]),
+      /** Settimane in cui si misura la circonferenza vita (es. [2, 4, 6]): il numero sta nel file, non nel codice. */
+      waistWeeks: z.array(z.number().int().min(1).max(52)).default([]),
+      /** Video da mandare come compiti spuntabili, ognuno legato alla sua settimana. Senza, si mostra l'elenco `videos`. */
+      videoTasks: z.array(z.object({ id: key, week: z.number().int().min(1).max(52), text: shortText })).default([]),
+      /** Indicazioni di ripresa valide per tutti i video (inquadratura, telefono, serie intera). */
+      videoNote: text.optional(),
     }),
   })
   .superRefine((program, ctx) => {
@@ -130,6 +136,13 @@ export const coachProgramSchema = z
       if (week.endDate < week.startDate) ctx.addIssue({ code: 'custom', message: `S${week.number}: fine prima dell'inizio`, path: ['weeks', index] })
     })
     if (program.weeks.length !== program.weeksCount) ctx.addIssue({ code: 'custom', message: `${program.weeks.length} settimane su ${program.weeksCount}`, path: ['weeks'] })
+    const taskIds = new Set<string>()
+    program.checkin.videoTasks.forEach((task, index) => {
+      if (taskIds.has(task.id)) ctx.addIssue({ code: 'custom', message: `video con id ripetuto "${task.id}"`, path: ['checkin', 'videoTasks', index] })
+      taskIds.add(task.id)
+      if (task.week > program.weeksCount) ctx.addIssue({ code: 'custom', message: `video "${task.id}" in una settimana fuori dal blocco`, path: ['checkin', 'videoTasks', index] })
+    })
+    if (program.checkin.waistWeeks.some((week) => week > program.weeksCount)) ctx.addIssue({ code: 'custom', message: 'settimana della vita fuori dal blocco', path: ['checkin', 'waistWeeks'] })
     if (program.endDate < program.startDate) ctx.addIssue({ code: 'custom', message: 'fine del blocco prima dell’inizio', path: ['endDate'] })
     program.sessions.forEach((session, s) => {
       for (const item of session.volume) {

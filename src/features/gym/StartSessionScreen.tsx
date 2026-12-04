@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useToday } from '../../components/useToday'
 import { ScreenHeader } from '../../components/ScreenHeader'
@@ -8,11 +8,12 @@ import { EmptyState, ErrorState, FormMessage, ListSkeleton } from '../../compone
 import { cardClass, primaryButtonClass, secondaryButtonClass } from '../../components/ui'
 import { errorMessage } from '../../data/dbErrors'
 import { newId } from '../../data/ids'
-import { useActiveSession, useExercises, useRecentSessions, useWorkoutPlan, useWorkoutPlans } from '../../data/queries'
+import { useActiveSession, useCoachPrograms, useExercises, useRecentSessions, useWorkoutPlan, useWorkoutPlans } from '../../data/queries'
 import { fetchLastTimes, insertSession } from '../../data/workoutSessions'
 import type { PlanDay } from '../../lib/workoutPlans'
 import { weekdayLabel } from '../../lib/workoutPlans'
 import { buildSession, isoWeekday, suggestDay, type Session } from '../../lib/workoutSession'
+import { CoachStart } from './CoachStart'
 
 /** /palestra/allenamento/nuovo — scegli scheda e giorno (consigliato quello di oggi o il prossimo) oppure una sessione libera. */
 export function StartSessionScreen() {
@@ -22,7 +23,11 @@ export function StartSessionScreen() {
   const exercises = useExercises()
   const active = useActiveSession()
   const recent = useRecentSessions()
+  const [params] = useSearchParams()
+  const coach = useCoachPrograms()
   const [planId, setPlanId] = useState<string | null>(null)
+  // Scheda del coach scelta (anche da /palestra/scheda-coach: ?scheda=<id>&sett=3&seduta=lunedi).
+  const [coachId, setCoachId] = useState<string | null>(params.get('scheda'))
   const plan = useWorkoutPlan(planId ?? undefined)
 
   const start = useMutation({
@@ -61,6 +66,8 @@ export function StartSessionScreen() {
     )
   }
 
+  const coachPrograms = (coach.data ?? []).filter((item) => item.program !== null)
+  const coachChosen = coachPrograms.find((item) => item.id === coachId)?.program ?? null
   const activePlans = (plans.data ?? []).filter((item) => !item.isArchived)
   const days = plan.data?.days ?? []
   const lastDayId = recent.data?.find((session) => session.planId === planId)?.dayId ?? null
@@ -70,10 +77,35 @@ export function StartSessionScreen() {
     <>
       <ScreenHeader title="Inizia allenamento" backTo="/palestra" />
       <div className="space-y-3 px-5 pt-4">
-        {!planId && (
+        {coachChosen && (
+          <CoachStart
+            program={coachChosen}
+            today={today}
+            exercises={exercises.data ?? []}
+            initialWeek={Number(params.get('sett')) || undefined}
+            initialSessionId={params.get('seduta') ?? undefined}
+            onBack={() => setCoachId(null)}
+          />
+        )}
+        {!planId && !coachChosen && (
           <>
             <p className="text-[15px] text-ink-2">Scegli la scheda.</p>
-            {activePlans.length === 0 && <EmptyState text="Non hai ancora una scheda. Creane una, oppure fai una sessione libera." />}
+            {coachPrograms.length > 0 && (
+              <ul className="space-y-2" aria-label="Schede del coach">
+                {coachPrograms.map((item) => (
+                  <li key={item.id}>
+                    <button type="button" onClick={() => setCoachId(item.id)} className={`${cardClass} flex min-h-16 w-full items-center justify-between border-2 border-green px-4 py-3 text-left`}>
+                      <span>
+                        <span className="block text-[17px] font-extrabold">{item.title}</span>
+                        <span className="block text-[13px] text-muted">Scheda del coach · {item.program?.sessions.length} sedute a settimana</span>
+                      </span>
+                      <span aria-hidden="true" className="text-[20px] text-muted">›</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {activePlans.length === 0 && coachPrograms.length === 0 && <EmptyState text="Non hai ancora una scheda. Creane una, oppure fai una sessione libera." />}
             <ul className="space-y-2">
               {activePlans.map((item) => (
                 <li key={item.id}>
@@ -92,7 +124,7 @@ export function StartSessionScreen() {
             </button>
           </>
         )}
-        {planId && (
+        {planId && !coachChosen && (
           <>
             <p className="text-[15px] text-ink-2">Scegli il giorno. Il consigliato è solo un suggerimento.</p>
             {plan.isPending && <ListSkeleton rows={3} />}

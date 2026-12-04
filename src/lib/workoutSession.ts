@@ -97,7 +97,7 @@ export function isoWeekday(day: string): number {
  * I riscaldamenti dell'ultima volta non si ripropongono.
  */
 export function prefillSets(
-  planned: Pick<PlanExercise, 'sets' | 'repsMin' | 'repsPerSet' | 'weightsKg'>,
+  planned: Pick<PlanExercise, 'sets' | 'repsPerSet' | 'weightsKg'> & { repsMin: number | null },
   last: LastTime | undefined,
   newId: () => string,
 ): SessionSet[] {

@@ -56,10 +56,10 @@ export function CoachProgramScreen() {
       </>
     )
   }
-  return <ProgramView program={stored.program} />
+  return <ProgramView program={stored.program} storedId={stored.id} />
 }
 
-function ProgramView({ program }: { program: CoachProgram }) {
+function ProgramView({ program, storedId }: { program: CoachProgram; storedId: string }) {
   const today = useToday()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState('')
@@ -143,7 +143,7 @@ function ProgramView({ program }: { program: CoachProgram }) {
                 <Segmented label="Sezione" options={[...TABS]} value={tab} onChange={(value) => update({ tab: value })} />
               </div>
             </nav>
-            {(tab === 'settimane' || tab === 'sedute') && (
+            {(tab === 'settimane' || tab === 'sedute' || tab === 'checkin') && (
               <Segmented
                 label="Settimana"
                 options={program.weeks.map((item) => ({ value: item.number, label: `S${item.number}`, hint: item.number === currentWeek ? 'questa settimana' : undefined }))}
@@ -152,13 +152,13 @@ function ProgramView({ program }: { program: CoachProgram }) {
                 onChange={(value) => update({ sett: value })}
               />
             )}
-            {tab === 'panoramica' && <CoachOverview program={program} today={today} onOpenSession={(seduta, sett) => update({ tab: 'sedute', seduta, sett })} />}
+            {tab === 'panoramica' && <CoachOverview program={program} storedId={storedId} today={today} onOpenSession={(seduta, sett) => update({ tab: 'sedute', seduta, sett })} />}
             {tab === 'settimane' && <CoachWeeks program={program} week={week} currentWeek={currentWeek} />}
             {tab === 'sedute' && (
-              <CoachSessions program={program} week={week} sessionId={sessionId} onSessionChange={(seduta) => update({ seduta })} expanded={expanded} onToggle={toggle} />
+              <CoachSessions program={program} storedId={storedId} week={week} sessionId={sessionId} onSessionChange={(seduta) => update({ seduta })} expanded={expanded} onToggle={toggle} />
             )}
             {tab === 'guida' && <CoachGuide program={program} />}
-            {tab === 'checkin' && <CoachCheckin program={program} />}
+            {tab === 'checkin' && <CoachCheckin program={program} today={today} week={week} currentWeek={currentWeek} />}
           </>
         )}
       </div>

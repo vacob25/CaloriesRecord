@@ -15,27 +15,114 @@
   "sessionDuration": "Circa 60 minuti",
   "split": "Sopra · Sotto",
   "weekSchedule": [
-    { "day": "LUN", "tag": "Palestra", "title": "Sotto", "duration": "~60'", "gym": true },
-    { "day": "MAR", "tag": "Riposo", "title": "Riposo", "gym": false },
-    { "day": "MER", "tag": "Riposo", "title": "Riposo", "gym": false },
-    { "day": "GIO", "tag": "Palestra", "title": "Sopra", "duration": "~55'", "gym": true },
-    { "day": "VEN", "tag": "Riposo", "title": "Riposo", "gym": false },
-    { "day": "SAB", "tag": "Riposo", "title": "Riposo", "gym": false },
-    { "day": "DOM", "tag": "Riposo", "title": "Riposo", "gym": false }
+    {
+      "day": "LUN",
+      "tag": "Palestra",
+      "title": "Sotto",
+      "duration": "~60'",
+      "gym": true
+    },
+    {
+      "day": "MAR",
+      "tag": "Riposo",
+      "title": "Riposo",
+      "gym": false
+    },
+    {
+      "day": "MER",
+      "tag": "Riposo",
+      "title": "Riposo",
+      "gym": false
+    },
+    {
+      "day": "GIO",
+      "tag": "Palestra",
+      "title": "Sopra",
+      "duration": "~55'",
+      "gym": true
+    },
+    {
+      "day": "VEN",
+      "tag": "Riposo",
+      "title": "Riposo",
+      "gym": false
+    },
+    {
+      "day": "SAB",
+      "tag": "Riposo",
+      "title": "Riposo",
+      "gym": false
+    },
+    {
+      "day": "DOM",
+      "tag": "Riposo",
+      "title": "Riposo",
+      "gym": false
+    }
   ],
   "weeklyTargets": [
-    { "muscle": "gambe", "label": "Gambe", "sets": 5 },
-    { "muscle": "petto", "label": "Petto", "sets": 4 },
-    { "muscle": "salti", "label": "Salti", "sets": 3 }
+    {
+      "muscle": "gambe",
+      "label": "Gambe",
+      "sets": 5
+    },
+    {
+      "muscle": "petto",
+      "label": "Petto",
+      "sets": 4
+    },
+    {
+      "muscle": "salti",
+      "label": "Salti",
+      "sets": 3
+    }
   ],
-  "generalNotes": [{ "title": "Nota di prova.", "text": "Testo della nota di prova con la parola zavorra." }],
+  "generalNotes": [
+    {
+      "title": "Nota di prova.",
+      "text": "Testo della nota di prova con la parola zavorra."
+    }
+  ],
   "weeks": [
-    { "number": 1, "startDate": "2026-01-05", "endDate": "2026-01-11", "rirMain": "3", "rirIsolation": "2-3", "jumps": "Salto 3×3", "changes": "Prima settimana di prova." },
-    { "number": 2, "startDate": "2026-01-12", "endDate": "2026-01-18", "rirMain": "2", "rirIsolation": "2", "jumps": "Box 3×3", "changes": "Seconda settimana di prova." },
-    { "number": 3, "startDate": "2026-01-19", "endDate": "2026-01-25", "rirMain": "3-4", "rirIsolation": "3", "jumps": "Salto 2×3", "changes": "Scarico di prova.", "deload": true }
+    {
+      "number": 1,
+      "startDate": "2026-01-05",
+      "endDate": "2026-01-11",
+      "rirMain": "3",
+      "rirIsolation": "2-3",
+      "jumps": "Salto 3×3",
+      "changes": "Prima settimana di prova."
+    },
+    {
+      "number": 2,
+      "startDate": "2026-01-12",
+      "endDate": "2026-01-18",
+      "rirMain": "2",
+      "rirIsolation": "2",
+      "jumps": "Box 3×3",
+      "changes": "Seconda settimana di prova."
+    },
+    {
+      "number": 3,
+      "startDate": "2026-01-19",
+      "endDate": "2026-01-25",
+      "rirMain": "3-4",
+      "rirIsolation": "3",
+      "jumps": "Salto 2×3",
+      "changes": "Scarico di prova.",
+      "deload": true
+    }
   ],
-  "legend": { "main": "panca di prova.", "isolation": "tutto il resto." },
-  "glossary": [{ "term": "RIR", "text": "= ripetizioni in riserva (prova)." }],
+  "legend": {
+    "main": "panca di prova.",
+    "isolation": "tutto il resto."
+  },
+  "glossary": [
+    {
+      "term": "RIR",
+      "text": "= ripetizioni in riserva (prova)."
+    }
+  ],
   "sessions": [
     {
       "id": "lunedi",
@@ -46,8 +133,14 @@
       "warmup": "Riscaldamento di prova.",
       "cooldown": "Defaticamento di prova.",
       "volume": [
-        { "muscle": "salti", "sets": 3 },
-        { "muscle": "gambe", "sets": 5 }
+        {
+          "muscle": "salti",
+          "sets": 3
+        },
+        {
+          "muscle": "gambe",
+          "sets": 5
+        }
       ],
       "exercises": [
         {
@@ -64,8 +157,20 @@
           "kind": "jump",
           "muscle": "salti",
           "variants": [
-            { "weeks": [2], "name": "Box di prova", "sets": 3, "reps": "3" },
-            { "weeks": [3], "sets": 2 }
+            {
+              "weeks": [
+                2
+              ],
+              "name": "Box di prova",
+              "sets": 3,
+              "reps": "3"
+            },
+            {
+              "weeks": [
+                3
+              ],
+              "sets": 2
+            }
           ]
         },
         {
@@ -73,7 +178,9 @@
           "order": "2",
           "name": "Squat di prova",
           "alternative": "pressa di prova",
-          "modifiers": ["Discesa lenta 3\""],
+          "modifiers": [
+            "Discesa lenta 3\""
+          ],
           "sets": 3,
           "reps": "6-8",
           "rir": "3 → 2",
@@ -109,7 +216,12 @@
       "duration": "~55'",
       "warmup": "Riscaldamento sopra.",
       "cooldown": "Defaticamento sopra.",
-      "volume": [{ "muscle": "petto", "sets": 4 }],
+      "volume": [
+        {
+          "muscle": "petto",
+          "sets": 4
+        }
+      ],
       "exercises": [
         {
           "id": "panca",
@@ -145,19 +257,71 @@
     }
   ],
   "deloadRules": [
-    { "fromSets": [3, 4], "toSets": 2 },
-    { "fromSets": [2], "toSets": 1 }
+    {
+      "fromSets": [
+        3,
+        4
+      ],
+      "toSets": 2
+    },
+    {
+      "fromSets": [
+        2
+      ],
+      "toSets": 1
+    }
   ],
   "progression": {
-    "quadrants": [{ "title": "Quando aumentare", "items": ["Aumenta di prova."] }],
-    "special": [{ "situation": "Situazione di prova", "action": "Cosa fare di prova." }],
-    "doubleProgression": { "title": "Doppia progressione:", "text": "testo di prova." }
+    "quadrants": [
+      {
+        "title": "Quando aumentare",
+        "items": [
+          "Aumenta di prova."
+        ]
+      }
+    ],
+    "special": [
+      {
+        "situation": "Situazione di prova",
+        "action": "Cosa fare di prova."
+      }
+    ],
+    "doubleProgression": {
+      "title": "Doppia progressione:",
+      "text": "testo di prova."
+    }
   },
-  "safety": { "stop": "Interrompi se senti dolore (prova)." },
+  "safety": {
+    "stop": "Interrompi se senti dolore (prova)."
+  },
   "checkin": {
     "intro": "Introduzione di prova.",
-    "columns": ["Sett.", "Peso medio"],
-    "everyWeek": ["Peso di prova."],
-    "videos": ["Video di prova."]
+    "columns": [
+      "Sett.",
+      "Peso medio"
+    ],
+    "everyWeek": [
+      "Peso di prova."
+    ],
+    "videos": [
+      "Video di prova."
+    ],
+    "waistWeeks": [
+      2,
+      3
+    ],
+    "videoTasks": [
+      {
+        "id": "video-squat",
+        "week": 1,
+        "text": "Squat di prova"
+      },
+      {
+        "id": "video-box",
+        "week": 2,
+        "text": "Primo box di prova"
+      }
+    ],
+    "videoNote": "Inquadratura laterale di prova."
   }
 }

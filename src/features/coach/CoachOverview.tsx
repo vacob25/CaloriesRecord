@@ -1,15 +1,19 @@
+import { Link } from 'react-router-dom'
+
 import { formatLongDate, formatShortDate, addDays } from '../../lib/dates'
 import { blockProgress, isoWeekday, nextWorkout, weekOn, type CoachProgram } from '../../lib/coachProgram'
 import { Callout, Card, Chip, Eyebrow, Lead } from './coachUi'
 
 interface Props {
   program: CoachProgram
+  /** Id della riga salvata (serve a iniziare l'allenamento da questa scheda). */
+  storedId: string
   today: string
   onOpenSession: (sessionId: string, week: number) => void
 }
 
 /** Tab Panoramica: intestazione e obiettivi (pagina 1), avanzamento del blocco, prossimo allenamento. */
-export function CoachOverview({ program, today, onOpenSession }: Props) {
+export function CoachOverview({ program, storedId, today, onOpenSession }: Props) {
   const progress = blockProgress(program, today)
   const week = weekOn(program, today)
   const next = nextWorkout(program, today)
@@ -67,10 +71,12 @@ export function CoachOverview({ program, today, onOpenSession }: Props) {
             >
               Apri la seduta
             </button>
-            {/* TODO(step C, ADR-093): precompilare una sessione di Palestra con gli esercizi di questa seduta. */}
-            <button type="button" disabled className="mt-2 min-h-11 w-full rounded-button border border-line px-4 text-[15px] font-bold text-muted">
-              Avvia questa seduta (in arrivo)
-            </button>
+            <Link
+              to={`/palestra/allenamento/nuovo?scheda=${encodeURIComponent(storedId)}&sett=${next.week.number}&seduta=${next.session.id}`}
+              className="mt-2 flex min-h-11 w-full items-center justify-center rounded-button border border-green px-4 text-[15px] font-bold text-green-dark"
+            >
+              Avvia questa seduta
+            </Link>
           </>
         ) : (
           <p className="text-[15px] text-ink-2">Nessuna seduta: il blocco è finito.</p>

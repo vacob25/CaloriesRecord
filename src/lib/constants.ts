@@ -59,6 +59,16 @@ export const SLOPE_MIN_LOGS = 10
 /** Salto dal giorno prima oltre il quale si chiede conferma (§9). */
 export const WEIGHT_JUMP_CONFIRM_KG = 2
 
+/**
+ * Check-in della scheda del coach (ADR-094). "Peso a digiuno 3 mattine": il peso medio del check-in è la media delle
+ * ultime 3 pesate della settimana, come scritto nella scheda.
+ */
+export const CHECKIN_WEIGHT_MORNINGS = 3
+/** Limiti di buon senso (non obiettivi) per la circonferenza vita e le ore di sonno: servono solo a respingere errori di battitura. */
+export const WAIST_MIN_CM = 40
+export const WAIST_MAX_CM = 200
+export const SLEEP_MAX_HOURS = 24
+
 /** Dati personali (§10, ADR-038). */
 export const HEIGHT_MIN_CM = 100
 export const HEIGHT_MAX_CM = 250
