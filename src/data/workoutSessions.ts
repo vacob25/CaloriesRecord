@@ -1,4 +1,5 @@
 import type { EquipmentKey, MuscleKey } from '../lib/exercises'
+import { autoCloseFields, isForgotten } from '../lib/autoClose'
 import type { HistorySession } from '../lib/progression'
 import { lastKey, type ExerciseStatus, type Pause, type SessionStatus, type LastSet, type LastTime, type Session, type SessionExercise, type SessionSet, type SetKind } from '../lib/workoutSession'
 import { throwIfError } from './dbErrors'
@@ -184,6 +185,7 @@ export async function getActiveSession(): Promise<{ id: string; startedAt: strin
 
 export interface SessionListItem {
   id: string
+  status: SessionStatus
   planId: string | null
   dayId: string | null
   date: string
@@ -196,11 +198,13 @@ export interface SessionListItem {
   workSets: number
 }
 
-export async function listRecentSessions(limit = 20): Promise<SessionListItem[]> {
+export async function listRecentSessions(limit = 20, status?: SessionStatus): Promise<SessionListItem[]> {
   const supabase = getSupabase()
-  const { data, error } = await supabase.from('workout_sessions').select('id, session_date, started_at, ended_at, plan_id, day_id, plan_name, day_name').order('started_at', { ascending: false }).limit(limit)
+  let query = supabase.from('workout_sessions').select('id, session_date, started_at, ended_at, plan_id, day_id, plan_name, day_name, status')
+  if (status) query = query.eq('status', status)
+  const { data, error } = await query.order('started_at', { ascending: false }).limit(limit)
   throwIfError(error)
-  const sessions = (data ?? []) as { id: string; session_date: string; started_at: string; ended_at: string | null; plan_id: string | null; day_id: string | null; plan_name: string | null; day_name: string | null }[]
+  const sessions = (data ?? []) as { status: SessionStatus; id: string; session_date: string; started_at: string; ended_at: string | null; plan_id: string | null; day_id: string | null; plan_name: string | null; day_name: string | null }[]
   if (sessions.length === 0) return []
   const exercises = await supabase.from('workout_session_exercises').select('id, session_id, status').in('session_id', sessions.map((session) => session.id)).limit(2000)
   throwIfError(exercises.error)
@@ -216,6 +220,7 @@ export async function listRecentSessions(limit = 20): Promise<SessionListItem[]>
     const own = exerciseRows.filter((row) => row.session_id === session.id)
     return {
       id: session.id,
+      status: session.status,
       planId: session.plan_id,
       dayId: session.day_id,
       date: session.session_date,
@@ -359,4 +364,44 @@ export async function fetchExerciseHistory(ref: { catalogId: string | null; user
     }))
     .filter((session) => session.sets.length > 0)
     .slice(0, limit)
+}
+
+const OPEN: SessionStatus[] = ['active', 'paused']
+
+/**
+ * Chiude gli allenamenti dimenticati (3 ore senza attività, ADR-099) come bozze da confermare. Idempotente e sicura con più
+ * dispositivi: l'aggiornamento vale solo se la riga è ancora aperta e con la stessa `last_activity_at` letta (se nel frattempo c'è stata
+ * attività, non si chiude). Restituisce quanti allenamenti ha chiuso.
+ */
+export async function closeForgottenSessions(now: string): Promise<number> {
+  const supabase = getSupabase()
+  const { data, error } = await supabase.from('workout_sessions').select('id, status, started_at, last_activity_at, pauses').in('status', OPEN)
+  throwIfError(error)
+  const rows = (data ?? []) as { id: string; status: SessionStatus; started_at: string; last_activity_at: string; pauses: Pause[] }[]
+  let closed = 0
+  for (const row of rows) {
+    if (!isForgotten({ status: row.status, lastActivityAt: row.last_activity_at }, now)) continue
+    const fields = autoCloseFields({ startedAt: row.started_at, lastActivityAt: row.last_activity_at, pauses: row.pauses })
+    const result = await supabase
+      .from('workout_sessions')
+      .update({ ended_at: fields.endedAt, status: fields.status, pauses: fields.pauses })
+      .eq('id', row.id)
+      .in('status', OPEN)
+      .eq('last_activity_at', row.last_activity_at)
+      .select('id')
+    throwIfError(result.error)
+    closed += result.data?.length ?? 0
+  }
+  return closed
+}
+
+/** Allenamenti chiusi in automatico e ancora da confermare, i più recenti prima. */
+export async function listDraftSessions(): Promise<SessionListItem[]> {
+  return listRecentSessions(30, 'auto_closed_draft')
+}
+
+/** Conferma una bozza: diventa un allenamento normale e conta nelle statistiche. */
+export async function confirmDraftSession(id: string): Promise<void> {
+  const { error } = await getSupabase().from('workout_sessions').update({ status: 'completed' }).eq('id', id).eq('status', 'auto_closed_draft')
+  throwIfError(error)
 }

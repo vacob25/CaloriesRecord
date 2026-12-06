@@ -70,7 +70,7 @@ export function StartSessionScreen() {
   const coachChosen = coachPrograms.find((item) => item.id === coachId)?.program ?? null
   const activePlans = (plans.data ?? []).filter((item) => !item.isArchived)
   const days = plan.data?.days ?? []
-  const lastDayId = recent.data?.find((session) => session.planId === planId)?.dayId ?? null
+  const lastDayId = recent.data?.find((session) => session.planId === planId && session.status === 'completed')?.dayId ?? null
   const suggested = suggestDay(days, isoWeekday(today), lastDayId)
 
   return (

@@ -1,3 +1,4 @@
+import { DraftBanner } from './DraftBanner'
 import { Link } from 'react-router-dom'
 
 import { useToday } from '../../components/useToday'
@@ -19,9 +20,9 @@ export function GymHome() {
   const program = stored?.program ?? null
 
   const thisWeek = weekRange(today)
-  const doneThisWeek = (recent.data ?? []).filter((item) => item.endedAt !== null && item.date >= thisWeek.start && item.date <= thisWeek.end).length
+  const doneThisWeek = (recent.data ?? []).filter((item) => item.status === 'completed' && item.date >= thisWeek.start && item.date <= thisWeek.end).length
   const planned = program ? program.weekSchedule.filter((day) => day.gym).length || program.sessions.length : 0
-  const last = (recent.data ?? []).find((item) => item.endedAt !== null)
+  const last = (recent.data ?? []).find((item) => item.status === 'completed')
 
   return (
     <>
@@ -39,6 +40,7 @@ export function GymHome() {
           </svg>
         </Link>
       </header>
+      <DraftBanner />
 
       <div className="gym-stagger space-y-3 px-5 pt-4">
         <TodayCard program={program} storedId={stored?.id ?? null} today={today} runningId={running.data?.id ?? null} />

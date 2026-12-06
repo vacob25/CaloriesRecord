@@ -4,6 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { OfflineBanner } from '../components/OfflineBanner'
 import { useProfile, useSetTutorialDone } from '../data/queries'
 import { nextStep, previousStep, isLastStep, TOUR_STEPS } from '../lib/tutorial'
+import { useAutoClose } from '../features/gym-mode/useAutoClose'
 import { ActiveWorkoutBar } from '../features/gym-mode/ActiveWorkoutBar'
 import { BottomNav } from './BottomNav'
 import { TourContext } from './tour'
@@ -11,6 +12,7 @@ import { TourPopup } from './TourPopup'
 
 export function Layout() {
   const profile = useProfile()
+  useAutoClose()
   const markDone = useSetTutorialDone()
   const navigate = useNavigate()
   const { pathname } = useLocation()

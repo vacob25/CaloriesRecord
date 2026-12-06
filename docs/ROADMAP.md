@@ -272,6 +272,11 @@ Accettazione:
 - Spunti le serie, aggiungi/togli serie, salti o aggiungi esercizi; ricaricando la pagina tutto resta.
 - Termina riassume i saltati; lo storico non cambia se poi rinomini l'esercizio.
 - Con una sessione aperta non se ne avvia un'altra.
+## Step 44 · Chiusura automatica dell'allenamento dimenticato (Gym V2, prompt 4, ADR-099)
+- [x] 3 ore di inattività → bozza con fine all'ultima attività; controllo all'avvio, al ritorno nell'app e all'apertura di Gym Mode; idempotente.
+- [x] Banner Conferma / Elimina in Home Palestra; bozze escluse da statistiche, "ultima volta" e conteggio settimanale.
+- [ ] Da provare sull'iPhone: allenamento lasciato aperto > 3 ore (o `last_activity_at` ritoccata a mano sul DB di prova).
+
 ## Step 43 · Allenamento attivo (Gym V2, prompt 3, ADR-098)
 - [x] Domanda "partita" all'avvio e regole `matchRules` dalla scheda; avvio → riscaldamento spuntabile → serie → riepilogo.
 - [x] Serie con un tocco (valori dall'ultima volta, stepper per attrezzo, RIR reale 0-4, dolore, nota), annulla ultima serie.

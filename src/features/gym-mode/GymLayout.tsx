@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import { OfflineBanner } from '../../components/OfflineBanner'
+import { useAutoClose } from './useAutoClose'
 import { GymNav } from './GymNav'
 import { showGymNav } from './gymNav'
 import { markGymLeft } from './gymTransition'
@@ -17,6 +18,7 @@ export function GymLayout() {
   const { pathname } = useLocation()
   const keyboard = useKeyboardOpen()
   const nav = showGymNav(pathname) && !keyboard
+  useAutoClose()
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
