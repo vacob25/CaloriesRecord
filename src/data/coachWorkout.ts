@@ -12,6 +12,8 @@ export interface StartCoachInput {
   week: number
   today: string
   exercises: readonly Exercise[]
+  /** Regola "partita" scelta all'avvio (id in `matchRules`), se c'è. */
+  matchRuleId?: string | null
 }
 
 /**
@@ -19,8 +21,8 @@ export interface StartCoachInput {
  * Gli esercizi che non sono ancora nell'elenco (nome uguale, ADR-095) si creano come esercizi personali: così "Ultima volta" e il
  * peso della volta prima funzionano anche per loro. Ogni nome si crea una volta sola, anche se compare in più punti della seduta.
  */
-export async function startCoachSession({ program, session, week, today, exercises }: StartCoachInput): Promise<string> {
-  const planned = planCoachSession(program, session, week)
+export async function startCoachSession({ program, session, week, today, exercises, matchRuleId = null }: StartCoachInput): Promise<string> {
+  const planned = planCoachSession(program, session, week, matchRuleId)
   const created = new Map<string, string>()
   const resolved: ResolvedExercise[] = []
   for (const item of planned) {
@@ -38,7 +40,7 @@ export async function startCoachSession({ program, session, week, today, exercis
     resolved.push({ catalogId: null, userExerciseId: id, exercise: null })
   }
   const last = await fetchLastTimes(resolved)
-  const built = buildCoachSession({ id: newId(), date: today, now: new Date().toISOString(), program, session, week, planned, resolved, last }, newId)
+  const built = buildCoachSession({ id: newId(), date: today, now: new Date().toISOString(), program, session, week, planned, resolved, last, matchLabel: matchRuleId ? (program.matchRules.find((rule) => rule.id === matchRuleId)?.hardLabel ?? null) : null }, newId)
   await insertSession(built)
   return built.id
 }

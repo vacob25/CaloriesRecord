@@ -6,6 +6,8 @@ import {
   addSet,
   appendExercise,
   finishSession,
+  pauseSession,
+  resumeSession,
   removeExercise,
   removeSet,
   setExerciseNote,
@@ -14,10 +16,12 @@ import {
   touchActivity,
   updateSet,
   type ExerciseStatus,
+  type LastTime,
   type Session,
   type SessionExercise,
   type SetKind,
 } from '../lib/workoutSession'
+import { moveExercise, substituteExercise, type Replacement } from '../lib/workoutFlow'
 import { newId } from './ids'
 import { errorMessage } from './dbErrors'
 import {
@@ -27,6 +31,7 @@ import {
   getSession,
   insertSessionExercise,
   saveExerciseFields,
+  saveExerciseRows,
   saveSessionFields,
   saveSets,
 } from './workoutSessions'
@@ -122,6 +127,23 @@ export function useSessionEditor(id: string | undefined) {
     removeExercise: (exerciseId: string) => edit((session) => removeExercise(session, exerciseId), () => deleteSessionExerciseRow(exerciseId)),
 
     setSessionNote: (note: string) => edit((session) => ({ ...session, note }), (next) => saveSessionFields(next.id, { note })),
+
+    pause: () => edit((session) => pauseSession(session, new Date().toISOString()), (next) => saveSessionFields(next.id, { status: next.status, pauses: next.pauses })),
+
+    resume: () => edit((session) => resumeSession(session, new Date().toISOString()), (next) => saveSessionFields(next.id, { status: next.status, pauses: next.pauses })),
+
+    /** Sposta un esercizio su (−1) o giù (+1). */
+    move: (exerciseId: string, direction: -1 | 1) => edit((session) => moveExercise(session, exerciseId, direction), (next) => saveExerciseRows(next.id, next.exercises)),
+
+    /** Attrezzo occupato: l'esercizio diventa un altro ma resta quello del piano; la sostituzione si ricorda nella nota. */
+    substitute: (exerciseId: string, replacement: Replacement, last: LastTime | undefined) =>
+      edit(
+        (session) => substituteExercise(session, exerciseId, replacement, last),
+        async (next) => {
+          await saveExerciseRows(next.id, [exerciseOf(next, exerciseId)])
+          await saveSets(exerciseId, exerciseOf(next, exerciseId).sets)
+        },
+      ),
 
     finish: () => edit((session) => finishSession(session, new Date().toISOString()), (next) => saveSessionFields(next.id, { endedAt: next.endedAt, status: next.status, pauses: next.pauses })),
 

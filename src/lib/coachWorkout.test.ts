@@ -141,3 +141,29 @@ describe('buildCoachSession · legame con il piano (ADR-097)', () => {
     expect(session.exercises.map((e) => [e.planExerciseId, e.planMuscle, e.supersetGroup])).toEqual([['salto', 'salti', null], ['squat', 'gambe', null], ['calf', 'gambe', 'A']])
   })
 })
+
+describe('planCoachSession con partita dura', () => {
+  it('senza regola il piano non cambia', () => {
+    const base = planCoachSession(program, lunedi, 1)
+    expect(planCoachSession(program, lunedi, 1, null)).toEqual(base)
+    expect(planCoachSession(program, lunedi, 1, 'inesistente')).toEqual(base)
+  })
+  it('sposta il RIR e cambia le serie solo sugli esercizi della regola, con il motivo nella nota', () => {
+    const rule = program.matchRules[0]!
+    const base = planCoachSession(program, lunedi, 1)
+    const hard = planCoachSession(program, lunedi, 1, rule.id)
+    const index = lunedi.exercises.findIndex((item) => item.id === 'squat')
+    expect(hard[index]!.note).toContain(rule.hardLabel)
+    expect(hard[index]!.note).not.toEqual(base[index]!.note)
+    expect(hard[index]!.sets).toBe(base[index]!.sets)
+    const jump = lunedi.exercises.findIndex((item) => item.id === 'salto')
+    expect(hard[jump]!.sets).toBe(2)
+    expect(hard[jump]!.note).toContain('serie')
+    lunedi.exercises.forEach((item, position) => {
+      if (item.id !== 'squat' && item.id !== 'salto') expect(hard[position]).toEqual(base[position])
+    })
+  })
+  it('la regola di un\'altra seduta è ignorata', () => {
+    expect(planCoachSession(program, giovedi, 1, program.matchRules[0]!.id)).toEqual(planCoachSession(program, giovedi, 1))
+  })
+})

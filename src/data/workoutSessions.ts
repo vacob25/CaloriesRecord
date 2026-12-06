@@ -1,4 +1,5 @@
 import type { EquipmentKey, MuscleKey } from '../lib/exercises'
+import type { HistorySession } from '../lib/progression'
 import { lastKey, type ExerciseStatus, type Pause, type SessionStatus, type LastSet, type LastTime, type Session, type SessionExercise, type SessionSet, type SetKind } from '../lib/workoutSession'
 import { throwIfError } from './dbErrors'
 import { getSupabase } from './supabase'
@@ -323,4 +324,39 @@ export async function saveSessionFields(id: string, fields: { endedAt?: string |
 export async function deleteSessionRow(id: string): Promise<void> {
   const { error } = await getSupabase().from('workout_sessions').delete().eq('id', id)
   throwIfError(error)
+}
+
+/** Riscrive i campi degli esercizi (posizione, nome, attrezzo…): riordino e sostituzione. Le serie non si toccano. */
+export async function saveExerciseRows(sessionId: string, exercises: readonly SessionExercise[]): Promise<void> {
+  await upsertRows('workout_session_exercises', exercises.map((exercise) => exerciseRow(sessionId, exercise)), false)
+}
+
+interface HistoryRow {
+  workout_sessions: { status: string; session_date: string; started_at: string }
+  workout_sets: { kind: SetKind; weight_kg: number | string | null; reps: number | null; rir: number | null; done: boolean }[]
+}
+
+/**
+ * Le ultime `limit` volte (allenamenti confermati) in cui si è fatto questo esercizio, dalla più recente: serve alla doppia
+ * progressione (ADR-098). Una sola richiesta; solo serie spuntate.
+ */
+export async function fetchExerciseHistory(ref: { catalogId: string | null; userExerciseId: string | null }, excludeSessionId: string, limit = 3): Promise<HistorySession[]> {
+  const filter = ref.catalogId ? ['catalog_id', ref.catalogId] : ref.userExerciseId ? ['user_exercise_id', ref.userExerciseId] : null
+  if (!filter) return []
+  const { data, error } = await getSupabase()
+    .from('workout_session_exercises')
+    .select('workout_sessions!inner(status, session_date, started_at), workout_sets(kind, weight_kg, reps, rir, done)')
+    .eq(filter[0]!, filter[1]!)
+    .eq('workout_sessions.status', 'completed')
+    .neq('session_id', excludeSessionId)
+    .limit(30)
+  throwIfError(error)
+  return ((data ?? []) as unknown as HistoryRow[])
+    .sort((a, b) => b.workout_sessions.started_at.localeCompare(a.workout_sessions.started_at))
+    .map((row) => ({
+      date: row.workout_sessions.session_date,
+      sets: row.workout_sets.filter((set) => set.done).map((set) => ({ kind: set.kind, weightKg: set.weight_kg === null ? null : Number(set.weight_kg), reps: set.reps, rir: set.rir, done: true })),
+    }))
+    .filter((session) => session.sets.length > 0)
+    .slice(0, limit)
 }

@@ -29,13 +29,17 @@ export function CoachStart({ program, today, exercises, initialWeek, initialSess
   const currentWeek = weekOn(program, today)?.number ?? null
   const progress = blockProgress(program, today)
   const suggested = initialSessionId && program.sessions.some((item) => item.id === initialSessionId) ? initialSessionId : (nextWorkout(program, today)?.session.id ?? null)
+  // Domanda rapida prima della seduta (es. "Hai giocato una partita ieri?"): le regole stanno nella scheda, non nell'app.
+  const [asking, setAsking] = useState<string | null>(null)
+  const rulesFor = (sessionId: string) => program.matchRules.filter((rule) => rule.sessionId === sessionId)
+  const askingRules = asking ? rulesFor(asking) : []
   const deload = program.weeks.find((item) => item.number === week)?.deload ?? false
 
   const start = useMutation({
-    mutationFn: (sessionId: string) => {
+    mutationFn: ({ sessionId, matchRuleId }: { sessionId: string; matchRuleId: string | null }) => {
       const session = program.sessions.find((item) => item.id === sessionId)
       if (!session) throw new Error('Seduta non trovata.')
-      return startCoachSession({ program, session, week, today, exercises })
+      return startCoachSession({ program, session, week, today, exercises, matchRuleId })
     },
     onSuccess: (id) => navigate(`/palestra/allenamento/${id}`, { replace: true }),
     // Gli esercizi nuovi della scheda sono entrati nell'elenco personale, anche se poi il salvataggio è fallito.
@@ -63,7 +67,7 @@ export function CoachStart({ program, today, exercises, initialWeek, initialSess
             <button
               type="button"
               disabled={start.isPending}
-              onClick={() => start.mutate(session.id)}
+              onClick={() => (rulesFor(session.id).length > 0 ? setAsking(session.id) : start.mutate({ sessionId: session.id, matchRuleId: null }))}
               className={`${cardClass} flex min-h-16 w-full items-center justify-between px-4 py-3 text-left disabled:opacity-60 ${suggested === session.id ? 'border-2 border-green' : ''}`}
             >
               <span>
@@ -79,6 +83,24 @@ export function CoachStart({ program, today, exercises, initialWeek, initialSess
           </li>
         ))}
       </ul>
+      {asking && askingRules.length > 0 && (
+        <div role="dialog" aria-label="Prima di iniziare" className={`${cardClass} space-y-3 p-4`}>
+          <h2 className="text-[17px] font-extrabold">{askingRules[0]!.question}</h2>
+          <div className="grid gap-2">
+            {askingRules.map((rule) => (
+              <button key={rule.id} type="button" disabled={start.isPending} onClick={() => start.mutate({ sessionId: asking, matchRuleId: rule.id })} className={secondaryButtonClass}>
+                {rule.hardLabel}
+              </button>
+            ))}
+            <button type="button" disabled={start.isPending} onClick={() => start.mutate({ sessionId: asking, matchRuleId: null })} className={secondaryButtonClass}>
+              No, seduta normale
+            </button>
+            <button type="button" onClick={() => setAsking(null)} className="min-h-11 text-[14px] font-bold text-ink-2 underline">
+              Annulla
+            </button>
+          </div>
+        </div>
+      )}
       <button type="button" onClick={onBack} className={secondaryButtonClass}>
         Indietro
       </button>

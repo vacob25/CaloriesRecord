@@ -272,6 +272,13 @@ Accettazione:
 - Spunti le serie, aggiungi/togli serie, salti o aggiungi esercizi; ricaricando la pagina tutto resta.
 - Termina riassume i saltati; lo storico non cambia se poi rinomini l'esercizio.
 - Con una sessione aperta non se ne avvia un'altra.
+## Step 43 · Allenamento attivo (Gym V2, prompt 3, ADR-098)
+- [x] Domanda "partita" all'avvio e regole `matchRules` dalla scheda; avvio → riscaldamento spuntabile → serie → riepilogo.
+- [x] Serie con un tocco (valori dall'ultima volta, stepper per attrezzo, RIR reale 0-4, dolore, nota), annulla ultima serie.
+- [x] Recupero da orari, +30 s, bip a fine; superserie alternate con serie diverse; guida del tempo.
+- [x] Doppia progressione, record con badge, sostituzione attrezzo, riordino, pausa/riprendi, aggiungi esercizio, riepilogo (durata, volume, serie per muscolo, record).
+- [ ] Da provare sull'iPhone: timer con app in secondo piano 5 min, kill dell'app a metà serie.
+
 ## Step 36 · Schede di allenamento (Fase 4, ADR-090)
 Fare: migrazione 016; Palestra → Schede: crea (nome, giorni, giorno della settimana facoltativo), esercizi per giorno scelti per gruppo muscolare, serie con − e +, ripetizioni e peso per serie (dal ritocco ADR-092), recupero, nota, riordino, duplica giorno e scheda, archivia, elimina. Passaggi tuoi: nessuno (la 016 la applico io). Non c'è nessun tempo di recupero di partenza: serve una fonte (Fase 7).
 Accettazione:

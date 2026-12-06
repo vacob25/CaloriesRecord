@@ -168,3 +168,26 @@ html[data-gym-vt='exit']::view-transition-old(root) {
 html[data-gym-vt='fade']::view-transition-new(root) {
   animation: gym-fade var(--gym-ms) ease-out both;
 }
+
+/* Record battuto: il badge "salta" una volta (spento da "riduci movimento"). */
+@keyframes gym-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.gym-pop {
+  animation: gym-pop 420ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gym-pop {
+    animation: none;
+  }
+}

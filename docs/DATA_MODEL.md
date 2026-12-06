@@ -135,7 +135,7 @@ Un indirizzo tecnico per ogni dispositivo con le notifiche attive. `id uuid`, `u
 - `workout_sessions`: `user_id`, `session_date` (giorno locale), `started_at`, `ended_at` (nullo = in corso, ≥ inizio), `plan_id`/`day_id` (composte, `on delete set null`), `plan_name`, `day_name`, `note`.
 - `workout_session_exercises`: `session_id` (composta, cascade), `exercise_name`, `equipment`, `primary_muscles`, `secondary_muscles` (copie), `catalog_id` o `user_exercise_id` (al massimo uno, `set null`), `planned_sets/reps_min/reps_max/rest_seconds`, `status` (todo/done/skipped), `note`, `position`.
 - `workout_sets`: `session_exercise_id` (composta, cascade), `set_number` 1-50, `kind` (warmup/normal/drop), `weight_kg` 0-1000, `reps` 0-200, `done`, `completed_at`.
-**Migrazione 021 (Gym V2, ADR-097), solo aggiunte:**
+**Migrazione 021 (Gym V2, ADR-097), solo aggiunte** (applicata sul database reale il 06/12/2026, dopo backup):
 - `workout_sessions`: `status` (planned/active/paused/auto_closed_draft/completed/discarded; `ended_at` nulla se e solo se planned/active/paused), `last_activity_at` (avanza da sola per un trigger a ogni serie o esercizio scritti), `pauses` jsonb `[{from, to|null}]`, `plan_key`, `plan_session_id` (scheda del coach e seduta), `week_index` 1-52.
 - `workout_session_exercises`: `superset_group` (lettera), `plan_exercise_id`, `plan_muscle` (muscolo del piano, su cui si contano le serie dirette).
 - `workout_sets`: `rir` 0-10, `note` ≤ 200, `pain` (fastidio segnalato).

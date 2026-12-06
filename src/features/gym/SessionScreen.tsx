@@ -4,36 +4,29 @@ import { useNavigate, useParams } from 'react-router-dom'
 
 import { ScreenHeader } from '../../components/ScreenHeader'
 import { ErrorState, FormMessage, ListSkeleton } from '../../components/States'
-import { cardClass, dangerButtonClass, inputClass, primaryButtonClass, secondaryButtonClass } from '../../components/ui'
+import { cardClass, dangerButtonClass, inputClass } from '../../components/ui'
 import { errorMessage } from '../../data/dbErrors'
-import { useExercises } from '../../data/queries'
+import { useCoachPrograms, useExercises } from '../../data/queries'
 import { useSessionEditor } from '../../data/useSessionEditor'
 import { fetchLastTimes } from '../../data/workoutSessions'
 import { QUERY_STALE_LONG_MS } from '../../lib/constants'
 import { formatLongDate } from '../../lib/dates'
-import { EQUIPMENT_LABEL, muscleLabels, type Exercise } from '../../lib/exercises'
+import { EQUIPMENT_LABEL, muscleLabels } from '../../lib/exercises'
 import { formatNumber } from '../../lib/numbers'
 import { formatReps } from '../../lib/workoutPlans'
-import { SET_KIND_LABEL, STATUS_LABEL, formatClock, lastKey, newExerciseFor, restElapsedSeconds, sessionElapsedSeconds, summarizeSession, type Session } from '../../lib/workoutSession'
-import { newId } from '../../data/ids'
-import { ExercisePicker } from './ExercisePicker'
-import { SessionExerciseCard } from './SessionExerciseCard'
-import { useNow } from './useNow'
-import { useWakeLock } from './useWakeLock'
+import { SET_KIND_LABEL, STATUS_LABEL, lastKey, type Session } from '../../lib/workoutSession'
+import type { CoachProgram } from '../../lib/coachProgram'
+import { ActiveWorkout } from '../gym-mode/ActiveWorkout'
+import { WorkoutSummary } from '../gym-mode/WorkoutSummary'
 
-/** /palestra/allenamento/:id — la sessione: checklist degli esercizi, serie, timer di recupero, riepilogo. */
+/** /palestra/allenamento/:id — l'allenamento in corso (ActiveWorkout) o, se finito, il riepilogo. */
 export function SessionScreen() {
   const { id } = useParams()
   const editor = useSessionEditor(id)
   const exercises = useExercises()
+  const programs = useCoachPrograms()
   const navigate = useNavigate()
   const session = editor.session
-  const active = session !== undefined && session.endedAt === null
-  const now = useNow(active)
-  const wake = useWakeLock(active)
-  const [picking, setPicking] = useState(false)
-  const [lastAdded, setLastAdded] = useState<string | null>(null)
-  const [finishing, setFinishing] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
 
   // "Ultima volta": una richiesta per tutta la sessione (sessioni già terminate dello stesso esercizio).
@@ -52,17 +45,8 @@ export function SessionScreen() {
   }
 
   const title = session.dayName ?? 'Allenamento libero'
-  const summary = summarizeSession(session, now)
-  const rest = restElapsedSeconds(session, now)
-  const busy = false
-
-  const addExercise = (exercise: Exercise) => {
-    const last = lastTimes.data?.get(lastKey({ catalogId: exercise.catalogId, userExerciseId: exercise.catalogId ? null : exercise.userExerciseId }))
-    editor.addExercise(newExerciseFor(exercise, session.exercises.length, last, newId))
-    setLastAdded(exercise.name)
-  }
-
-  if (session.endedAt !== null) return <FinishedSession session={session} title={title} />
+  const program = session.planKey ? (programs.data?.find((item) => item.id === session.planKey)?.program ?? null) : null
+  if (session.endedAt !== null) return <FinishedSession session={session} title={title} program={program} />
 
   return (
     <>
@@ -72,96 +56,8 @@ export function SessionScreen() {
           {session.planName ? `${session.planName} · ` : ''}
           {formatLongDate(session.date)}
         </p>
-
-        <div className={`${cardClass} grid grid-cols-2 gap-3 p-4`} role="group" aria-label="Tempi">
-          <div>
-            <p className="text-[12px] font-semibold text-muted">Durata</p>
-            <p className="text-[22px] font-extrabold tabular-nums">{formatClock(sessionElapsedSeconds(session, now))}</p>
-          </div>
-          <div>
-            <p className="text-[12px] font-semibold text-muted">Recupero</p>
-            <p className="text-[22px] font-extrabold tabular-nums" aria-label={rest === null ? 'Recupero: parte alla prima serie spuntata' : undefined}>
-              {rest === null ? '–' : formatClock(rest)}
-            </p>
-          </div>
-          <p className="col-span-2 text-[13px] text-ink-2">
-            Fatti {summary.exercisesDone} · saltati {summary.exercisesSkipped} · da fare {summary.exercisesTodo} · serie di lavoro {summary.workSets}
-          </p>
-        </div>
-
-        {editor.saveError && (
-          <div role="alert" className="rounded-button border-l-4 border-ink bg-surface p-3 text-[14px] font-semibold text-ink">
-            <p>
-              <span aria-hidden="true">⚠︎ </span>Non salvato: {editor.saveError}
-            </p>
-            <button type="button" onClick={editor.clearSaveError} className="mt-1 min-h-11 text-[14px] font-bold underline">
-              Ho capito, riallineo con il server
-            </button>
-          </div>
-        )}
-        <p role="status" className="min-h-5 text-[13px] text-muted">
-          {editor.pending > 0 ? 'Salvataggio…' : ''}
-        </p>
-
-        <ul className="space-y-3">
-          {session.exercises.map((exercise) => (
-            <SessionExerciseCard
-              key={exercise.id}
-              exercise={exercise}
-              last={lastTimes.data?.get(lastKey(exercise))}
-              disabled={busy}
-              onStatus={(status) => editor.setStatus(exercise.id, status)}
-              onSetValues={(setId, patch) => editor.setValues(setId, patch, exercise.id)}
-              onToggleDone={(setId) => editor.toggleDone(setId, exercise.id)}
-              onAddSet={() => editor.addSet(exercise.id)}
-              onRemoveSet={(setId) => editor.removeSet(setId, exercise.id)}
-              onNote={(note) => editor.setNote(exercise.id, note)}
-              onRemove={() => editor.removeExercise(exercise.id)}
-            />
-          ))}
-        </ul>
-
-        <button type="button" onClick={() => { setLastAdded(null); setPicking(true) }} className={secondaryButtonClass}>
-          + Aggiungi un esercizio
-        </button>
-
-        {wake.supported && (
-          <label className="flex min-h-11 items-center gap-3 text-[15px] text-ink">
-            <input type="checkbox" checked={wake.enabled} onChange={(event) => wake.setEnabled(event.target.checked)} className="size-5 accent-green" />
-            Tieni lo schermo acceso
-          </label>
-        )}
-
+        <ActiveWorkout session={session} editor={editor} lastTimes={lastTimes.data} library={exercises.data ?? []} program={program} />
         <NoteField key={session.note} saved={session.note} onSave={editor.setSessionNote} />
-
-        {finishing ? (
-          <div className={`${cardClass} space-y-3 p-4`} role="region" aria-label="Termina allenamento">
-            <h2 className="text-[17px] font-extrabold">Terminare l’allenamento?</h2>
-            <p className="text-[15px]">
-              {summary.exercisesDone} esercizi fatti, {summary.workSets} serie di lavoro, {summary.minutes} minuti.
-            </p>
-            {(summary.exercisesSkipped > 0 || summary.exercisesTodo > 0) && (
-              <p className="rounded-button border-l-4 border-ink bg-bg p-3 text-[14px] font-semibold">
-                {summary.exercisesSkipped > 0 && <>Saltati: {summary.skippedNames.join(', ')}. </>}
-                {summary.exercisesTodo > 0 && <>Ancora da fare: {summary.exercisesTodo}. </>}
-                Puoi terminare lo stesso: restano segnati.
-              </p>
-            )}
-            <div className="grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => setFinishing(false)} className={secondaryButtonClass}>
-                Continua
-              </button>
-              <button type="button" disabled={editor.pending > 0} onClick={editor.finish} className={primaryButtonClass}>
-                Termina
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setFinishing(true)} className={primaryButtonClass}>
-            Termina allenamento
-          </button>
-        )}
-
         <button
           type="button"
           onClick={() => {
@@ -173,15 +69,6 @@ export function SessionScreen() {
           {confirmDiscard ? 'Tocca ancora: si perde tutto l’allenamento' : 'Elimina questo allenamento'}
         </button>
       </div>
-      {picking && (
-        <ExercisePicker
-          exercises={exercises.data ?? []}
-          usageOf={(exercise) => session.exercises.filter((item) => (exercise.catalogId ? item.catalogId === exercise.catalogId : item.userExerciseId === exercise.userExerciseId)).length}
-          onAdd={addExercise}
-          onClose={() => setPicking(false)}
-          lastAdded={lastAdded}
-        />
-      )}
     </>
   )
 }
@@ -199,8 +86,7 @@ function NoteField({ saved, onSave }: { saved: string; onSave: (note: string) =>
 }
 
 /** Allenamento terminato: riepilogo e serie in sola lettura (modificare un allenamento finito non è previsto in questa fase). */
-function FinishedSession({ session, title }: { session: Session; title: string }) {
-  const summary = summarizeSession(session, session.endedAt ?? session.startedAt)
+function FinishedSession({ session, title, program }: { session: Session; title: string; program: CoachProgram | null }) {
   return (
     <>
       <ScreenHeader title={title} backTo="/palestra/allenamenti" />
@@ -209,16 +95,7 @@ function FinishedSession({ session, title }: { session: Session; title: string }
           {session.planName ? `${session.planName} · ` : ''}
           {formatLongDate(session.date)}
         </p>
-        <section aria-label="Riepilogo" className={`${cardClass} space-y-1 p-4`}>
-          <h2 className="text-[17px] font-extrabold">Riepilogo</h2>
-          <p className="text-[15px]">
-            {summary.minutes} minuti · {summary.exercisesDone} esercizi fatti · {summary.workSets} serie di lavoro
-            {summary.warmupSets > 0 ? ` (+ ${summary.warmupSets} di riscaldamento)` : ''}
-          </p>
-          {summary.exercisesSkipped > 0 && <p className="rounded-button border-l-4 border-ink bg-bg p-3 text-[14px] font-semibold">Saltati: {summary.skippedNames.join(', ')}</p>}
-          {summary.exercisesTodo > 0 && <p className="text-[14px] text-ink-2">Non iniziati: {summary.exercisesTodo}</p>}
-          {session.note && <p className="pt-1 text-[14px] text-ink-2">Nota: {session.note}</p>}
-        </section>
+        <WorkoutSummary session={session} program={program} />
         <ul className="space-y-3">
           {session.exercises.map((exercise) => (
             <li key={exercise.id} className={`${cardClass} p-4 ${exercise.status === 'skipped' ? 'border-2 border-dashed border-ink' : ''}`}>
