@@ -42,7 +42,7 @@ import {
   type PlanDetail,
   type PlanExercisePatch,
 } from './workoutPlans'
-import { getActiveSession, listDraftSessions, listRecentSessions } from './workoutSessions'
+import { getActiveSession, listCompletedSessions, listDraftSessions, listRecentSessions } from './workoutSessions'
 import { createCustomExercise, deleteUserExercise, listCatalog, listUserExercises, saveExercise, type ExercisePatch } from './exercises'
 import { listReminderSettings, readReminderHistory, saveReminderSetting } from './reminders'
 import { createMealSlot, deleteMealSlot, listMealSlots, renameMealSlot, reorderMealSlots } from './mealSlots'
@@ -272,6 +272,11 @@ export function useWorkoutActions() {
 /** Sessione di allenamento in corso (per "Riprendi allenamento") e sessioni recenti. Sempre fresche: si guardano aprendo la Palestra. */
 export function useActiveSession() {
   return useQuery({ queryKey: ['workout_sessions', 'active'], queryFn: getActiveSession, staleTime: 0 })
+}
+
+/** Allenamenti confermati in un intervallo di date (mappa del corpo, progressi). */
+export function useCompletedSessions(from: string, to: string) {
+  return useQuery({ queryKey: ['workout_sessions', 'completed', from, to], queryFn: () => listCompletedSessions(from, to), staleTime: QUERY_STALE_LONG_MS })
 }
 
 /** Bozze di allenamento chiuse in automatico, da confermare (ADR-099). */

@@ -1,4 +1,5 @@
 import { DraftBanner } from './DraftBanner'
+import { HomeBodyMap } from './HomeBodyMap'
 import { Link } from 'react-router-dom'
 
 import { useToday } from '../../components/useToday'
@@ -61,10 +62,7 @@ export function GymHome() {
           </div>
         </Card>
 
-        <Card label="Mappa muscolare" className="text-center">
-          <p className="text-[15px] font-bold">Mappa muscolare</p>
-          <p className="mt-1 text-[13px] text-muted">Mostra quali muscoli hai allenato nella settimana. Arriva con una prossima versione.</p>
-        </Card>
+        <HomeBodyMap program={program} today={today} />
 
         <ul className="grid grid-cols-2 gap-3" aria-label="Altro">
           <li>

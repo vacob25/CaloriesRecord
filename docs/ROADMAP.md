@@ -272,6 +272,12 @@ Accettazione:
 - Spunti le serie, aggiungi/togli serie, salti o aggiungi esercizi; ricaricando la pagina tutto resta.
 - Termina riassume i saltati; lo storico non cambia se poi rinomini l'esercizio.
 - Con una sessione aperta non se ne avvia un'altra.
+## Step 45 · Mappa del corpo (Gym V2, prompt 5, ADR-100)
+- [x] SVG fronte/retro con 15 regioni; giallo tratteggiato 1–69 %, rosso ≥ 70 %, rosso intenso > 100 % del target della scheda.
+- [x] Filtro periodo, pannello al tocco (serie/target, ultimi esercizi, ultimo allenamento, andamento), indicatore Salti, mini mappa in Home e nel riepilogo.
+- [x] Solo allenamenti confermati; elenco testuale per l'accessibilità.
+- [ ] Da provare sull'iPhone: fluidità dell'animazione, scorrimento fronte/retro, tocco sulle regioni piccole.
+
 ## Step 44 · Chiusura automatica dell'allenamento dimenticato (Gym V2, prompt 4, ADR-099)
 - [x] 3 ore di inattività → bozza con fine all'ultima attività; controllo all'avvio, al ritorno nell'app e all'apertura di Gym Mode; idempotente.
 - [x] Banner Conferma / Elimina in Home Palestra; bozze escluse da statistiche, "ultima volta" e conteggio settimanale.

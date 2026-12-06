@@ -1,13 +1,18 @@
 import { ScreenHeader } from '../../components/ScreenHeader'
-import { EmptyState } from '../../components/States'
+import { useCoachPrograms } from '../../data/queries'
+import { useToday } from '../../components/useToday'
+import { BodyMapPanel } from './BodyMapPanel'
 
-/** Segnaposto: la sezione Progressi arriva con il Prompt 6 (grafici, record, mappa del corpo). */
+/** Progressi: per ora la mappa muscolare (ADR-100); grafici, record e segnali arrivano col Prompt 6. */
 export function ProgressScreen() {
+  const today = useToday()
+  const programs = useCoachPrograms()
+  const program = (programs.data ?? []).find((item) => item.program !== null)?.program ?? null
   return (
     <>
       <ScreenHeader title="Progressi" />
-      <div className="px-5 pt-4">
-        <EmptyState text="Qui troverai grafici, record e la mappa dei muscoli. Arrivano con una prossima versione." />
+      <div className="space-y-3 px-5 pt-4">
+        <BodyMapPanel program={program} today={today} />
       </div>
     </>
   )

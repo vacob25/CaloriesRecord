@@ -7,6 +7,8 @@ import { QUERY_STALE_LONG_MS } from '../../lib/constants'
 import { formatNumber } from '../../lib/numbers'
 import { lastKey, summarizeSession, type Session, type SessionSet } from '../../lib/workoutSession'
 import { detectRecords, directKey, isWorkSet, sessionVolumeKg } from '../../lib/workoutStats'
+import { MiniBodyMap } from './BodyMapPanel'
+import { buildBodyMap, targetsOf } from '../../lib/bodyMap'
 import { Stat } from './ui'
 
 /**
@@ -49,6 +51,13 @@ export function WorkoutSummary({ session, program }: { session: Session; program
           <Stat value={volume >= 1000 ? `${formatNumber(volume / 1000, 1)} t` : `${formatNumber(volume, 0)} kg`} label="volume" />
         </div>
         {summary.exercisesSkipped > 0 && <p className="mt-3 rounded-button border-l-4 border-ink bg-bg p-3 text-[14px] font-semibold">Saltati: {summary.skippedNames.join(', ')}</p>}
+      </section>
+
+      <section aria-label="Muscoli di oggi" className={`${cardClass} border border-line p-4`}>
+        <h2 className="text-[17px] font-extrabold">Muscoli di oggi</h2>
+        <div className="mx-auto mt-2 max-w-[300px]">
+          <MiniBodyMap data={buildBodyMap([session], { from: session.date, to: session.date }, targetsOf(program), 1)} caption="Colore: quanto di questo muscolo hai coperto rispetto al target della settimana" />
+        </div>
       </section>
 
       {perMuscle.size > 0 && (

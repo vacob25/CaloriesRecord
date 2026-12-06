@@ -128,7 +128,11 @@ export async function getSession(id: string): Promise<Session | null> {
     throwIfError(result.error)
     setRows = (result.data ?? []) as SetRow[]
   }
-  const row = session as SessionRow
+  return toSession(session as SessionRow, exerciseRows, setRows)
+}
+
+function toSession(sessionRow: SessionRow, exerciseRows: ExerciseRow[], setRows: SetRow[]): Session {
+  const row = sessionRow
   return {
     id: row.id,
     date: row.session_date,
@@ -404,4 +408,27 @@ export async function listDraftSessions(): Promise<SessionListItem[]> {
 export async function confirmDraftSession(id: string): Promise<void> {
   const { error } = await getSupabase().from('workout_sessions').update({ status: 'completed' }).eq('id', id).eq('status', 'auto_closed_draft')
   throwIfError(error)
+}
+
+/**
+ * Gli allenamenti CONFERMATI (completed) con le date in `from`-`to`, con esercizi e serie: tre richieste in tutto, qualunque sia
+ * il numero di sedute. Serve alla mappa del corpo e ai progressi (le bozze non entrano mai).
+ */
+export async function listCompletedSessions(from: string, to: string): Promise<Session[]> {
+  const supabase = getSupabase()
+  const { data, error } = await supabase.from('workout_sessions').select(SESSION_COLUMNS).eq('status', 'completed').gte('session_date', from).lte('session_date', to).order('started_at').limit(400)
+  throwIfError(error)
+  const sessions = (data ?? []) as SessionRow[]
+  if (sessions.length === 0) return []
+  const exercises = await supabase.from('workout_session_exercises').select(EXERCISE_COLUMNS).in('session_id', sessions.map((row) => row.id)).order('position').limit(5000)
+  throwIfError(exercises.error)
+  const exerciseRows = (exercises.data ?? []) as ExerciseRow[]
+  const setRows: SetRow[] = []
+  for (let start = 0; start < exerciseRows.length; start += IN_LIMIT) {
+    const chunk = exerciseRows.slice(start, start + IN_LIMIT).map((row) => row.id)
+    const result = await supabase.from('workout_sets').select(SET_COLUMNS).in('session_exercise_id', chunk).order('set_number').limit(10000)
+    throwIfError(result.error)
+    setRows.push(...((result.data ?? []) as SetRow[]))
+  }
+  return sessions.map((row) => toSession(row, exerciseRows.filter((exercise) => exercise.session_id === row.id), setRows))
 }

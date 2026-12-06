@@ -127,6 +127,9 @@ Caricamento = scheletro con la stessa forma del contenuto. Errore = messaggio + 
 
 ## Icone e logo
 Icone a tratto (stroke 2, angoli arrotondati), stile uniforme. Icona dell'app: forma semplice su fondo `--green`, senza testo; 192, 512 (anche maskable) e 180 px per iOS.
+### Palestra · Mappa del corpo (ADR-100)
+Token: `heat-none` (grigio), `amber` (giallo, sempre con tratteggio a 45°), `heat` (rosso), `heat-strong` (rosso intenso con bordo). Figura 200×380 con 15 regioni; fronte/retro con due pulsanti da 44 px o scorrimento; le regioni compaiono in sequenza (450 ms, spento con riduci movimento). Sotto: legenda, pannello del muscolo e elenco di tutti i muscoli con serie/target/%.
+
 ### Palestra · Allenamento attivo (Gym V2, ADR-098)
 Dall'alto: durata e Pausa; riscaldamento spuntabile (si chiude quando è tutto spuntato); barra del recupero (conto alla rovescia, +30 s, Salta; a metà superserie "Subito [esercizio]"); badge record che "salta" una volta (spento con riduci movimento); scheda della serie da fare con stepper − / + da 56 px, RIR 0-4+, Segna dolore, Nota e un grande "Fatto" (una serie = al massimo 2 tocchi: RIR facoltativo + Fatto); poi l'elenco esercizi con pallini delle serie, ↑ ↓ e menu ⋯ (sostituisci, salta, togli). Il segnale di fine recupero è un bip; la vibrazione è solo un extra.
 

@@ -22,6 +22,11 @@
   --color-orange: #e9861f;
   --color-orange-text: #a35200;
   --color-magenta: #b83e95;
+  /* Avvisi e mappa muscolare: giallo = parziale, rosso = pieno, rosso intenso = oltre il target (ADR-100). */
+  --color-amber: #b7791f;
+  --color-heat-none: #c9d0da;
+  --color-heat: #d64545;
+  --color-heat-strong: #a31f1f;
 
   /* Numeri della palestra (kg, rip, timer): condensato dell'iPhone, senza font in più (ADR-096). */
   --font-num: 'Avenir Next Condensed', 'HelveticaNeue-CondensedBold', 'Arial Narrow', 'Roboto Condensed', var(--font-sans);
@@ -92,7 +97,7 @@
 
 /*
  * Modalità Palestra (ADR-096): stessi token del design, valori scuri. Vale solo dentro [data-gym] (GymLayout), quindi le schermate
- * palestra già scritte si adattano senza cambiare una riga. Rosso e ambra non compaiono: sono riservati alla mappa muscolare
+ * palestra già scritte si adattano senza cambiare una riga. Rosso e ambra sono riservati alla mappa muscolare e agli avvisi
  * (il token "orange" qui diventa indaco, "magenta" lilla). Contrasti: ink su bg 15:1, muted su surface 6,9:1, testo scuro su accento 8,5:1.
  */
 [data-gym] {
@@ -110,6 +115,10 @@
   --color-orange: #a5b4fc;
   --color-orange-text: #c7d2fe;
   --color-magenta: #d8b4fe;
+  --color-amber: #f5c542;
+  --color-heat-none: #4a5565;
+  --color-heat: #ef5b5b;
+  --color-heat-strong: #ff3b3b;
   color-scheme: dark;
 }
 
@@ -188,6 +197,25 @@ html[data-gym-vt='fade']::view-transition-new(root) {
 }
 @media (prefers-reduced-motion: reduce) {
   .gym-pop {
+    animation: none;
+  }
+}
+
+/* Mappa del corpo: le regioni si "riempiono" una dopo l'altra all'apertura (spento da "riduci movimento"). */
+@keyframes gym-fill {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.gym-fill {
+  animation: gym-fill 450ms ease-out both;
+  animation-delay: var(--i, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gym-fill {
     animation: none;
   }
 }
