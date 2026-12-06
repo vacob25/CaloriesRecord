@@ -132,3 +132,12 @@ describe('buildCoachSession', () => {
     expect([squat.equipment, squat.primaryMuscles, squat.secondaryMuscles]).toEqual(['barbell', ['glutes'], ['hamstrings']])
   })
 })
+
+describe('buildCoachSession · legame con il piano (ADR-097)', () => {
+  it('porta chiave della scheda, seduta, settimana, superserie e muscolo del piano', () => {
+    const planned = planCoachSession(program, lunedi, 2)
+    const session = buildCoachSession({ id: 's2', date: '2026-01-12', now: '2026-01-12T08:00:00.000Z', program, session: lunedi, week: 2, planned, resolved: planned.map(() => ({ catalogId: null, userExerciseId: 'u', exercise: null })), last: new Map() }, newId)
+    expect([session.status, session.planKey, session.planSessionId, session.weekIndex, session.lastActivityAt, session.pauses]).toEqual(['active', 'blocco-di-prova', 'lunedi', 2, '2026-01-12T08:00:00.000Z', []])
+    expect(session.exercises.map((e) => [e.planExerciseId, e.planMuscle, e.supersetGroup])).toEqual([['salto', 'salti', null], ['squat', 'gambe', null], ['calf', 'gambe', 'A']])
+  })
+})

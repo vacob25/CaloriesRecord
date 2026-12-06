@@ -64,6 +64,10 @@ export function guessEquipment(name: string): EquipmentKey {
 /** Un esercizio della seduta, con i valori della settimana scelta già tradotti nei campi della sessione. */
 export interface PlannedExercise {
   coachId: string
+  /** Lettera della superserie del piano. */
+  supersetGroup: string | null
+  /** Gruppo muscolare del piano (chiave del file della scheda): su questo si contano le serie dirette. */
+  planMuscle: string
   name: string
   sets: number
   repsMin: number | null
@@ -102,6 +106,8 @@ export function planCoachSession(program: CoachProgram, session: CoachSession, w
     const name = item.name.length > NAME_MAX ? item.name.slice(0, NAME_MAX) : item.name
     return {
       coachId: exercise.id,
+      supersetGroup: exercise.superset ?? null,
+      planMuscle: exercise.muscle,
       name,
       sets: Math.min(Math.max(item.sets, 1), 20),
       repsMin: reps?.min ?? null,
@@ -173,6 +179,9 @@ export function buildCoachSession(input: BuildCoachSessionInput, newId: () => st
       plannedRestSeconds: item.restSeconds,
       status: 'todo',
       note: item.note,
+      supersetGroup: item.supersetGroup,
+      planExerciseId: item.coachId,
+      planMuscle: item.planMuscle,
       sets: prefillSets({ sets: item.sets, repsMin: item.repsMin, repsPerSet: [], weightsKg: [] }, input.last.get(lastKey({ catalogId, userExerciseId })), newId),
     }
   })
@@ -184,9 +193,15 @@ export function buildCoachSession(input: BuildCoachSessionInput, newId: () => st
     endedAt: null,
     planId: null,
     dayId: null,
-    planName: `${input.program.title} · S${input.week}`,
+    planName: `${input.program.title} · S${input.week}`.slice(0, 80),
     dayName: `${input.session.dayLabel} · ${input.session.title}`,
     note: note.length > SESSION_NOTE_MAX ? `${note.slice(0, SESSION_NOTE_MAX - 1)}…` : note,
+    status: 'active',
+    lastActivityAt: input.now,
+    pauses: [],
+    planKey: input.program.id,
+    planSessionId: input.session.id,
+    weekIndex: input.week,
     exercises,
   }
 }

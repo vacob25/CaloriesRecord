@@ -205,3 +205,54 @@ describe('parseDoneReps', () => {
     for (const bad of ['201', '-1', '8,5', 'abc', '1000']) expect(parseDoneReps(bad)).toMatchObject({ ok: false })
   })
 })
+
+// ── Stato, attività e pause (Gym V2, ADR-097) ─────────────────────────────────────────────────────────────────────────
+import { laterOf, pauseSession, pausedSeconds, resumeSession, touchActivity, type Session as GymSession } from './workoutSession'
+
+const base: GymSession = {
+  id: 's', date: '2026-01-05', startedAt: '2026-01-05T10:00:00.000Z', endedAt: null, planId: null, dayId: null, planName: null, dayName: null, note: '',
+  status: 'active', lastActivityAt: '2026-01-05T10:00:00.000Z', pauses: [], planKey: null, planSessionId: null, weekIndex: null, exercises: [],
+}
+
+describe('touchActivity / laterOf', () => {
+  it('avanza, mai indietro', () => {
+    expect(touchActivity(base, '2026-01-05T10:05:00.000Z').lastActivityAt).toBe('2026-01-05T10:05:00.000Z')
+    expect(touchActivity(base, '2026-01-05T09:00:00.000Z')).toBe(base)
+  })
+  it('un orario non valido non cambia nulla', () => {
+    expect(laterOf('2026-01-05T10:00:00.000Z', 'boh')).toBe('2026-01-05T10:00:00.000Z')
+    expect(laterOf('boh', '2026-01-05T10:00:00.000Z')).toBe('2026-01-05T10:00:00.000Z')
+  })
+})
+
+describe('pause', () => {
+  it('pausa e ripresa: stato, orari e attività', () => {
+    const paused = pauseSession(base, '2026-01-05T10:20:00.000Z')
+    expect(paused.status).toBe('paused')
+    expect(paused.pauses).toEqual([{ from: '2026-01-05T10:20:00.000Z', to: null }])
+    const resumed = resumeSession(paused, '2026-01-05T10:30:00.000Z')
+    expect(resumed.status).toBe('active')
+    expect(resumed.pauses).toEqual([{ from: '2026-01-05T10:20:00.000Z', to: '2026-01-05T10:30:00.000Z' }])
+    expect(resumed.lastActivityAt).toBe('2026-01-05T10:30:00.000Z')
+  })
+  it('pausare chi è già in pausa o riprendere chi non lo è non cambia nulla', () => {
+    const paused = pauseSession(base, '2026-01-05T10:20:00.000Z')
+    expect(pauseSession(paused, '2026-01-05T10:25:00.000Z')).toBe(paused)
+    expect(resumeSession(base, '2026-01-05T10:25:00.000Z')).toBe(base)
+  })
+  it('la durata toglie le pause, anche quella in corso', () => {
+    const session: GymSession = { ...base, status: 'paused', pauses: [{ from: '2026-01-05T10:10:00.000Z', to: '2026-01-05T10:20:00.000Z' }, { from: '2026-01-05T10:40:00.000Z', to: null }] }
+    // dalle 10:00 alle 10:50 = 50 min, meno 10 min (chiusa) e meno 10 min (in corso) = 30 min
+    expect(sessionElapsedSeconds(session, '2026-01-05T10:50:00.000Z')).toBe(30 * 60)
+  })
+  it('pause incoerenti (fine prima dell\'inizio) si ignorano', () => {
+    expect(pausedSeconds([{ from: '2026-01-05T10:20:00.000Z', to: '2026-01-05T10:10:00.000Z' }], '2026-01-05T11:00:00.000Z')).toBe(0)
+  })
+  it('terminare in pausa chiude la pausa alla fine e imposta lo stato', () => {
+    const done = finishSession(pauseSession(base, '2026-01-05T10:20:00.000Z'), '2026-01-05T10:50:00.000Z')
+    expect(done.status).toBe('completed')
+    expect(done.endedAt).toBe('2026-01-05T10:50:00.000Z')
+    expect(done.pauses).toEqual([{ from: '2026-01-05T10:20:00.000Z', to: '2026-01-05T10:50:00.000Z' }])
+    expect(sessionElapsedSeconds(done, '2026-01-06T10:00:00.000Z')).toBe(20 * 60)
+  })
+})

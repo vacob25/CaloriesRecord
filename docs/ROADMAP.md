@@ -217,6 +217,14 @@ Accettazione:
 - `npm run test:e2e` passa da zero seguendo `tests/e2e/README.md`; ogni test parte da un database pulito e non dipende dall'ordine.
 - La CI gira su ogni PR senza segreti e senza toccare il progetto reale; se fallisce, il report è scaricabile.
 
+## Step 42 · Gym V2, prompt 2: dati e motore allenamento (richiesta dell'utente del 4/12/2026, ADR-097)
+Fare: migrazione 021 (stato, ultima attività, pause, legame con il piano, RIR/nota/dolore per serie); `lib/workoutStats.ts` (serie dirette, volume, e1RM, miglior serie, record, settimana del blocco); pause e durata in `lib/workoutSession.ts`.
+Accettazione:
+- La migrazione su dati vecchi non perde nulla: le sessioni diventano `active` o `completed` con ultima attività coerente.
+- Le serie dirette di una settimana completata del piano coincidono con la tabella dei target (verificato sul file vero per S1-S5).
+- Bozze e sessioni in corso non entrano in serie dirette, record e "Ultima volta".
+- Test verdi su tutte le funzioni (e1RM, record, pause, intervallo date, secondari separati).
+
 ## Step 41 · Gym V2, prompt 1: modalità Palestra (richiesta dell'utente del 4/12/2026, ADR-096)
 Fare: `GymLayout` senza barra inferiore, tema scuro scoped, animazione d'ingresso e d'uscita, Home Gym (Oggi dal piano, settimana, statistiche, segnaposto mappa), navigazione Home · Progressi · Scheda · Storico, mini-barra "Allenamento in corso". Seguono, ognuno con il tuo ok: 2 dati e motore, 3 allenamento attivo, 4 auto-chiusura, 5 mappa del corpo, 6 progressi, 7 rifinitura e QA.
 Accettazione:

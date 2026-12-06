@@ -1,5 +1,5 @@
 import type { EquipmentKey, MuscleKey } from '../lib/exercises'
-import { lastKey, type ExerciseStatus, type LastSet, type LastTime, type Session, type SessionExercise, type SessionSet, type SetKind } from '../lib/workoutSession'
+import { lastKey, type ExerciseStatus, type Pause, type SessionStatus, type LastSet, type LastTime, type Session, type SessionExercise, type SessionSet, type SetKind } from '../lib/workoutSession'
 import { throwIfError } from './dbErrors'
 import { getSupabase } from './supabase'
 
@@ -16,6 +16,12 @@ interface SessionRow {
   plan_name: string | null
   day_name: string | null
   note: string | null
+  status: SessionStatus
+  last_activity_at: string
+  pauses: Pause[]
+  plan_key: string | null
+  plan_session_id: string | null
+  week_index: number | null
 }
 interface ExerciseRow {
   id: string
@@ -33,6 +39,9 @@ interface ExerciseRow {
   planned_rest_seconds: number | null
   status: ExerciseStatus
   note: string | null
+  superset_group: string | null
+  plan_exercise_id: string | null
+  plan_muscle: string | null
 }
 interface SetRow {
   id: string
@@ -43,12 +52,15 @@ interface SetRow {
   reps: number | null
   done: boolean
   completed_at: string | null
+  rir: number | null
+  note: string | null
+  pain: boolean
 }
 
-const SESSION_COLUMNS = 'id, session_date, started_at, ended_at, plan_id, day_id, plan_name, day_name, note'
+const SESSION_COLUMNS = 'id, session_date, started_at, ended_at, plan_id, day_id, plan_name, day_name, note, status, last_activity_at, pauses, plan_key, plan_session_id, week_index'
 const EXERCISE_COLUMNS =
-  'id, session_id, position, exercise_name, equipment, primary_muscles, secondary_muscles, catalog_id, user_exercise_id, planned_sets, planned_reps_min, planned_reps_max, planned_rest_seconds, status, note'
-const SET_COLUMNS = 'id, session_exercise_id, set_number, kind, weight_kg, reps, done, completed_at'
+  'id, session_id, position, exercise_name, equipment, primary_muscles, secondary_muscles, catalog_id, user_exercise_id, planned_sets, planned_reps_min, planned_reps_max, planned_rest_seconds, status, note, superset_group, plan_exercise_id, plan_muscle'
+const SET_COLUMNS = 'id, session_exercise_id, set_number, kind, weight_kg, reps, done, completed_at, rir, note, pain'
 
 const toSet = (row: SetRow): SessionSet => ({
   id: row.id,
@@ -58,6 +70,9 @@ const toSet = (row: SetRow): SessionSet => ({
   reps: row.reps,
   done: row.done,
   completedAt: row.completed_at,
+  rir: row.rir,
+  note: row.note ?? '',
+  pain: row.pain,
 })
 
 const setRow = (exerciseId: string, set: SessionSet) => ({
@@ -69,6 +84,9 @@ const setRow = (exerciseId: string, set: SessionSet) => ({
   reps: set.reps,
   done: set.done,
   completed_at: set.completedAt,
+  rir: set.rir,
+  note: set.note.trim() === '' ? null : set.note,
+  pain: set.pain,
 })
 
 const exerciseRow = (sessionId: string, exercise: SessionExercise) => ({
@@ -87,6 +105,9 @@ const exerciseRow = (sessionId: string, exercise: SessionExercise) => ({
   planned_rest_seconds: exercise.plannedRestSeconds,
   status: exercise.status,
   note: exercise.note.trim() === '' ? null : exercise.note,
+  superset_group: exercise.supersetGroup,
+  plan_exercise_id: exercise.planExerciseId,
+  plan_muscle: exercise.planMuscle,
 })
 
 const IN_LIMIT = 200
@@ -116,6 +137,12 @@ export async function getSession(id: string): Promise<Session | null> {
     planName: row.plan_name,
     dayName: row.day_name,
     note: row.note ?? '',
+    status: row.status,
+    lastActivityAt: row.last_activity_at,
+    pauses: Array.isArray(row.pauses) ? row.pauses : [],
+    planKey: row.plan_key,
+    planSessionId: row.plan_session_id,
+    weekIndex: row.week_index,
     exercises: exerciseRows.map((exercise) => ({
       id: exercise.id,
       position: exercise.position,
@@ -131,6 +158,9 @@ export async function getSession(id: string): Promise<Session | null> {
       plannedRestSeconds: exercise.planned_rest_seconds,
       status: exercise.status,
       note: exercise.note ?? '',
+      supersetGroup: exercise.superset_group,
+      planExerciseId: exercise.plan_exercise_id,
+      planMuscle: exercise.plan_muscle,
       sets: setRows.filter((set) => set.session_exercise_id === exercise.id).map(toSet),
     })),
   }
@@ -141,7 +171,7 @@ export async function getActiveSession(): Promise<{ id: string; startedAt: strin
   const { data, error } = await getSupabase()
     .from('workout_sessions')
     .select('id, started_at, plan_name, day_name')
-    .is('ended_at', null)
+    .in('status', ['active', 'paused'])
     .order('started_at', { ascending: false })
     .limit(1)
     .maybeSingle()
@@ -237,6 +267,12 @@ export async function insertSession(session: Session): Promise<void> {
         plan_name: session.planName,
         day_name: session.dayName,
         note: session.note.trim() === '' ? null : session.note,
+        status: session.status,
+        last_activity_at: session.lastActivityAt,
+        pauses: session.pauses,
+        plan_key: session.planKey,
+        plan_session_id: session.planSessionId,
+        week_index: session.weekIndex,
       },
     ],
     true,
@@ -274,9 +310,11 @@ export async function deleteSessionExerciseRow(id: string): Promise<void> {
   throwIfError(error)
 }
 
-export async function saveSessionFields(id: string, fields: { endedAt?: string | null; note?: string }): Promise<void> {
+export async function saveSessionFields(id: string, fields: { endedAt?: string | null; note?: string; status?: SessionStatus; pauses?: readonly Pause[] }): Promise<void> {
   const columns: Record<string, unknown> = {}
   if (fields.endedAt !== undefined) columns.ended_at = fields.endedAt
+  if (fields.status !== undefined) columns.status = fields.status
+  if (fields.pauses !== undefined) columns.pauses = fields.pauses
   if (fields.note !== undefined) columns.note = fields.note.trim() === '' ? null : fields.note
   const { error } = await getSupabase().from('workout_sessions').update(columns).eq('id', id)
   throwIfError(error)
