@@ -30,8 +30,9 @@ begin
   insert into public.workout_days (plan_id, name) values (plan, 'Push') returning id into the_day;
 
   -- Sessione 1 (terminata) con istantanea e serie.
-  insert into public.workout_sessions (id, session_date, started_at, ended_at, plan_id, day_id, plan_name, day_name)
-    values (s1, '2026-10-19', '2026-10-19 16:00+00', '2026-10-19 17:00+00', plan, the_day, 'Scheda', 'Push');
+  -- Dalla 021 una sessione terminata ha anche lo stato (vincolo workout_sessions_status_matches_end).
+  insert into public.workout_sessions (id, session_date, started_at, ended_at, status, plan_id, day_id, plan_name, day_name)
+    values (s1, '2026-10-19', '2026-10-19 16:00+00', '2026-10-19 17:00+00', 'completed', plan, the_day, 'Scheda', 'Push');
   insert into public.workout_session_exercises (id, session_id, position, exercise_name, equipment, primary_muscles, catalog_id, status, planned_sets, planned_reps_min)
     values (e1, s1, 0, 'Nome di allora', 'dumbbell', array['chest'], catalog, 'done', 3, 8);
   insert into public.workout_session_exercises (id, session_id, position, exercise_name, equipment, primary_muscles, user_exercise_id, status)
@@ -69,7 +70,7 @@ begin
   insert into public.workout_sets (session_exercise_id, set_number, weight_kg, reps, done) values (e3, 1, 70, 5, true);
   select count(*) into n from public.last_sets(array[catalog], array[]::uuid[]) where weight_kg = 70;
   if n <> 0 then raise exception 'FALLITO: last_sets usa una sessione non terminata'; end if;
-  update public.workout_sessions set ended_at = '2026-10-20 17:00+00' where id = s2;
+  update public.workout_sessions set ended_at = '2026-10-20 17:00+00', status = 'completed' where id = s2;
   select count(*) into n from public.last_sets(array[catalog], array[]::uuid[]) where weight_kg = 70 and session_date = '2026-10-20';
   if n <> 1 then raise exception 'FALLITO: last_sets non prende la sessione più recente'; end if;
 
