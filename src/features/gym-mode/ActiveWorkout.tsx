@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 
 import { dangerButtonClass, primaryButtonClass, secondaryButtonClass } from '../../components/ui'
+import { useGymSettings } from '../../data/gymSettings'
 import { fetchExerciseHistory } from '../../data/workoutSessions'
 import { newId } from '../../data/ids'
 import type { useSessionEditor } from '../../data/useSessionEditor'
@@ -9,9 +10,10 @@ import type { CoachProgram } from '../../lib/coachProgram'
 import { matchExercise } from '../../lib/coachWorkout'
 import { QUERY_STALE_LONG_MS } from '../../lib/constants'
 import type { Exercise } from '../../lib/exercises'
+import { kgSteps } from '../../lib/gymSettings'
 import { formatNumber } from '../../lib/numbers'
 import { suggestProgression, type HistorySession, type Suggestion } from '../../lib/progression'
-import { nextSlot, replacementFrom, restState, type Replacement } from '../../lib/workoutFlow'
+import { carryForward, nextSlot, replacementFrom, restState, type Replacement } from '../../lib/workoutFlow'
 import { detectRecords, e1rm, type RecordKind } from '../../lib/workoutStats'
 import {
   formatClock,
@@ -70,6 +72,7 @@ export function ActiveWorkout({ session, editor, lastTimes, library, program }: 
   const [swapping, setSwapping] = useState<string | null>(null)
   const [record, setRecord] = useState<{ kinds: RecordKind[]; name: string } | null>(null)
   const [finishing, setFinishing] = useState(false)
+  const settings = useGymSettings()
   const [lastAdded, setLastAdded] = useState<string | null>(null)
 
   const slot = nextSlot(session)
@@ -107,6 +110,8 @@ export function ActiveWorkout({ session, editor, lastTimes, library, program }: 
     editor.toggleDone(set.id, exercise.id)
     setFocusSetId(null)
     if (wasDone) return
+    const carry = carryForward(exercise.sets, set.id)
+    if (carry) editor.setValues(carry.setId, carry.patch, exercise.id)
     // Record: confronto con lo storico e con le serie già fatte oggi nello stesso esercizio.
     const today = exercise.sets.filter((item) => item.done && item.id !== set.id)
     const kinds = detectRecords([...historySets, ...today], { ...set, done: true })
@@ -170,7 +175,8 @@ export function ActiveWorkout({ session, editor, lastTimes, library, program }: 
           now={now}
           extraSeconds={restExtra}
           nextName={nameOf(slot ? slot.exerciseId : undefined)}
-          onExtend={() => setExtra({ since: rest.since, seconds: restExtra + 30 })}
+          extendSeconds={settings.restExtendSeconds}
+          onExtend={() => setExtra({ since: rest.since, seconds: restExtra + settings.restExtendSeconds })}
           onSkip={() => setSkippedRest(rest.since)}
         />
       )}
@@ -345,9 +351,13 @@ interface RowProps {
   onSetFocus: (setId: string) => void
 }
 
+/** Testo del chip di una serie fatta: "40×8" (lo stesso nel nome per VoiceOver, WCAG 2.5.3). */
+const chipText = (set: SessionSet) => `${set.weightKg === null ? '–' : formatNumber(set.weightKg, 1)}×${set.reps ?? '–'}`
+
 function ExerciseRow({ exercise, isFirst, isLast, current, program, session, swapping, onFocus, onMove, onSkip, onRemove, onToggleSwap, onSwapName, onSwapPick, onSetFocus }: RowProps) {
   const [menu, setMenu] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
+  const settings = useGymSettings()
   const info = planInfo(program, session, exercise)
   const doneSets = exercise.sets.filter((set) => set.done && set.kind !== 'warmup')
   const finished = exercise.status !== 'skipped' && exercise.sets.length > 0 && exercise.sets.every((set) => set.done)
@@ -361,6 +371,7 @@ function ExerciseRow({ exercise, isFirst, isLast, current, program, session, swa
     finished && exercise.plannedRepsMin !== null
       ? suggestProgression({
           equipment: exercise.equipment,
+          steps: kgSteps(settings),
           planned: { sets: exercise.plannedSets ?? exercise.sets.length, repsMin: exercise.plannedRepsMin, repsMax: exercise.plannedRepsMax, rirMin: info?.rirMin ?? null },
           current: exercise.sets.map((set) => ({ kind: set.kind, weightKg: set.weightKg, reps: set.reps, rir: set.rir, done: set.done })),
           previous: history.data ?? [],
@@ -398,10 +409,10 @@ function ExerciseRow({ exercise, isFirst, isLast, current, program, session, swa
             <button
               type="button"
               onClick={() => onSetFocus(set.id)}
-              aria-label={`Serie ${set.number}${set.done ? `, fatta: ${set.weightKg ?? '–'} kg per ${set.reps ?? '–'}` : ''}`}
-              className={`min-h-9 rounded-full border px-2.5 text-[13px] font-bold ${set.done ? 'border-green bg-green-tint text-green-dark' : 'border-line text-muted'}`}
+              aria-label={set.done ? `Serie ${set.number} fatta: ${chipText(set)}${set.pain ? ', dolore' : ''}` : `Serie ${set.number}`}
+              className={`min-h-11 min-w-11 rounded-full border px-2.5 text-[13px] font-bold ${set.done ? 'border-green bg-green-tint text-green-dark' : 'border-line text-muted'}`}
             >
-              {set.done ? `${set.weightKg === null ? '–' : formatNumber(set.weightKg, 1)}×${set.reps ?? '–'}${set.pain ? ' ⚠︎' : ''}` : set.number}
+              {set.done ? `${chipText(set)}${set.pain ? ' ⚠︎' : ''}` : set.number}
             </button>
           </li>
         ))}

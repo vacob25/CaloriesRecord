@@ -173,18 +173,53 @@ function toSession(sessionRow: SessionRow, exerciseRows: ExerciseRow[], setRows:
 }
 
 /** La sessione iniziata e non ancora terminata più recente (per "Riprendi allenamento"), o null. */
-export async function getActiveSession(): Promise<{ id: string; startedAt: string; dayName: string | null; planName: string | null } | null> {
-  const { data, error } = await getSupabase()
+const OPEN: SessionStatus[] = ['active', 'paused']
+
+export interface ActiveSessionInfo {
+  id: string
+  startedAt: string
+  status: SessionStatus
+  pauses: Pause[]
+  dayName: string | null
+  planName: string | null
+}
+
+/**
+ * L'allenamento aperto (in corso o in pausa), se c'è. La stessa lettura chiude prima quelli dimenticati (ADR-099: fermi da
+ * `hours` ore → bozza da confermare): una richiesta sola all'apertura dell'app serve sia alla barra "Allenamento in corso" sia
+ * alla chiusura automatica. L'aggiornamento è idempotente e sicuro con più dispositivi: vale solo se la riga è ancora aperta e
+ * con la stessa `last_activity_at` letta (se nel frattempo c'è stata attività, non si chiude).
+ */
+export async function getActiveSession(now: string, hours?: number): Promise<{ active: ActiveSessionInfo | null; closed: number }> {
+  const supabase = getSupabase()
+  const { data, error } = await supabase
     .from('workout_sessions')
-    .select('id, started_at, plan_name, day_name')
-    .in('status', ['active', 'paused'])
+    .select('id, status, started_at, last_activity_at, pauses, plan_name, day_name')
+    .in('status', OPEN)
     .order('started_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
   throwIfError(error)
-  if (!data) return null
-  const row = data as { id: string; started_at: string; plan_name: string | null; day_name: string | null }
-  return { id: row.id, startedAt: row.started_at, dayName: row.day_name, planName: row.plan_name }
+  const rows = (data ?? []) as { id: string; status: SessionStatus; started_at: string; last_activity_at: string; pauses: Pause[]; plan_name: string | null; day_name: string | null }[]
+  let closed = 0
+  let active: ActiveSessionInfo | null = null
+  for (const row of rows) {
+    if (isForgotten({ status: row.status, lastActivityAt: row.last_activity_at }, now, hours)) {
+      const fields = autoCloseFields({ startedAt: row.started_at, lastActivityAt: row.last_activity_at, pauses: row.pauses })
+      const result = await supabase
+        .from('workout_sessions')
+        .update({ ended_at: fields.endedAt, status: fields.status, pauses: fields.pauses })
+        .eq('id', row.id)
+        .in('status', OPEN)
+        .eq('last_activity_at', row.last_activity_at)
+        .select('id')
+      throwIfError(result.error)
+      if ((result.data?.length ?? 0) > 0) {
+        closed += 1
+        continue
+      }
+    }
+    active ??= { id: row.id, startedAt: row.started_at, status: row.status, pauses: row.pauses, dayName: row.day_name, planName: row.plan_name }
+  }
+  return { active, closed }
 }
 
 export interface SessionListItem {
@@ -368,35 +403,6 @@ export async function fetchExerciseHistory(ref: { catalogId: string | null; user
     }))
     .filter((session) => session.sets.length > 0)
     .slice(0, limit)
-}
-
-const OPEN: SessionStatus[] = ['active', 'paused']
-
-/**
- * Chiude gli allenamenti dimenticati (3 ore senza attività, ADR-099) come bozze da confermare. Idempotente e sicura con più
- * dispositivi: l'aggiornamento vale solo se la riga è ancora aperta e con la stessa `last_activity_at` letta (se nel frattempo c'è stata
- * attività, non si chiude). Restituisce quanti allenamenti ha chiuso.
- */
-export async function closeForgottenSessions(now: string): Promise<number> {
-  const supabase = getSupabase()
-  const { data, error } = await supabase.from('workout_sessions').select('id, status, started_at, last_activity_at, pauses').in('status', OPEN)
-  throwIfError(error)
-  const rows = (data ?? []) as { id: string; status: SessionStatus; started_at: string; last_activity_at: string; pauses: Pause[] }[]
-  let closed = 0
-  for (const row of rows) {
-    if (!isForgotten({ status: row.status, lastActivityAt: row.last_activity_at }, now)) continue
-    const fields = autoCloseFields({ startedAt: row.started_at, lastActivityAt: row.last_activity_at, pauses: row.pauses })
-    const result = await supabase
-      .from('workout_sessions')
-      .update({ ended_at: fields.endedAt, status: fields.status, pauses: fields.pauses })
-      .eq('id', row.id)
-      .in('status', OPEN)
-      .eq('last_activity_at', row.last_activity_at)
-      .select('id')
-    throwIfError(result.error)
-    closed += result.data?.length ?? 0
-  }
-  return closed
 }
 
 /** Allenamenti chiusi in automatico e ancora da confermare, i più recenti prima. */

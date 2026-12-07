@@ -272,6 +272,15 @@ Accettazione:
 - Spunti le serie, aggiungi/togli serie, salti o aggiungi esercizi; ricaricando la pagina tutto resta.
 - Termina riassume i saltati; lo storico non cambia se poi rinomini l'esercizio.
 - Con una sessione aperta non se ne avvia un'altra.
+## Step 47 · Rifinitura, prestazioni e QA (Gym V2, prompt 7, ADR-102)
+- [x] Impostazioni palestra: chiusura automatica, +N s del recupero, suono, vibrazione, animazioni, schermo acceso, gradino del carico per attrezzo.
+- [x] Stati di caricamento ed errore in Home Palestra e Progressi; una richiesta sola per allenamento aperto + chiusura automatica.
+- [x] Accessibilità: chip delle serie a 44 px, nomi per VoiceOver col testo visibile; axe esteso alle schermate Gym V2.
+- [x] e2e `step47-gym-v2` (flusso completo, chiusura automatica, migrazione da dati vecchi); step 34, 36, 37 aggiornati alla modalità Palestra.
+- [x] Documento finale `docs/GYM_V2.md` con checklist QA.
+- [ ] Da decidere: unità kg/lb (non fatta: contrasta con le regole del progetto).
+- [ ] Da provare sull'iPhone: le voci "manuale" della checklist in `docs/GYM_V2.md`.
+
 ## Step 46 · Sezione Progressi (Gym V2, prompt 6, ADR-101)
 - [x] Panoramica del blocco: settimana, aderenza, "Sposta il blocco", doppia progressione, serie contro target, durata, test di fine blocco.
 - [x] Esercizi con grafici (carico, rip., e1RM, volume), record, ultima volta, stato; segnali dal piano e "Scrivi al coach".

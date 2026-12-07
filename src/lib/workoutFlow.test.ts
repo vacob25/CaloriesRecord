@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { moveExercise, nextSlot, parseTempo, restClock, restState, setSequence, substituteExercise, tempoCues } from './workoutFlow'
+import { carryForward, moveExercise, nextSlot, parseTempo, restClock, restState, setSequence, substituteExercise, tempoCues } from './workoutFlow'
 import type { Session, SessionExercise, SessionSet } from './workoutSession'
 
 const mkSet = (id: string, done = false, completedAt: string | null = null): SessionSet => ({ id, number: 1, kind: 'normal', weightKg: 10, reps: 8, done, completedAt, rir: null, note: '', pain: false })
@@ -81,5 +81,24 @@ describe('riordino e sostituzione', () => {
     expect(result.sets[0]!.done).toBe(true)
     const again = substituteExercise(sessionOf([result]), 'hack', { name: 'Leg press', equipment: 'machine', primaryMuscles: ['quadriceps'], secondaryMuscles: [], catalogId: null, userExerciseId: null }, undefined).exercises[0]!
     expect(again.note).toContain('Sostituito: Hack squat → Leg press')
+  })
+})
+
+describe('carryForward', () => {
+  const empty = (id: string): SessionSet => ({ ...mkSet(id), weightKg: null, reps: null })
+  it('la serie dopo vuota riprende peso e ripetizioni', () => {
+    const sets = [{ ...mkSet('s1', true), weightKg: 40, reps: 8 }, empty('s2'), empty('s3')]
+    expect(carryForward(sets, 's1')).toEqual({ setId: 's2', patch: { weightKg: 40, reps: 8 } })
+  })
+  it('valori già presenti restano; solo quelli mancanti', () => {
+    const sets = [{ ...mkSet('s1', true), weightKg: 40, reps: 8 }, { ...empty('s2'), weightKg: 42.5 }]
+    expect(carryForward(sets, 's1')).toEqual({ setId: 's2', patch: { reps: 8 } })
+    expect(carryForward([mkSet('s1', true), mkSet('s2')], 's1')).toBeNull()
+  })
+  it('salta il riscaldamento e le serie già fatte; ultima serie → niente', () => {
+    const warm: SessionSet = { ...empty('w'), kind: 'warmup' }
+    const sets = [{ ...mkSet('s1', true), weightKg: 40, reps: 8 }, warm, { ...empty('s2'), done: true }, empty('s3')]
+    expect(carryForward(sets, 's1')?.setId).toBe('s3')
+    expect(carryForward(sets, 's3')).toBeNull()
   })
 })

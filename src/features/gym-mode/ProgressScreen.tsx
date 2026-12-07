@@ -39,11 +39,18 @@ export function ProgressScreen() {
           value={tab}
           onChange={(value) => setParams({ t: value }, { replace: true })}
         />
+        {programs.isError && <ErrorState message={errorMessage(programs.error)} onRetry={() => void programs.refetch()} />}
         {data.isError && <ErrorState message={errorMessage(data.error)} onRetry={data.refetch} />}
-        {tab === 'panoramica' && (program ? <Overview program={program} today={today} data={data} /> : <NoProgram />)}
-        {tab === 'esercizi' && <Exercises series={data.series} program={program} />}
-        {tab === 'segnali' && (program ? <Signals signals={data.signals} program={program} week={week?.number ?? null} /> : <NoProgram />)}
-        {tab === 'altro' && <More program={program} today={today} data={data} />}
+        {programs.isPending ? (
+          <div role="status" aria-label="Caricamento" className="h-40 animate-pulse rounded-card bg-surface" />
+        ) : (
+          <>
+            {tab === 'panoramica' && (program ? <Overview program={program} today={today} data={data} /> : <NoProgram />)}
+            {tab === 'esercizi' && <Exercises series={data.series} program={program} />}
+            {tab === 'segnali' && (program ? <Signals signals={data.signals} program={program} week={week?.number ?? null} /> : <NoProgram />)}
+            {tab === 'altro' && <More program={program} today={today} data={data} />}
+          </>
+        )}
       </div>
     </>
   )

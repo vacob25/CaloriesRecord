@@ -25,6 +25,10 @@ describe('suggestProgression', () => {
     const result = suggestProgression({ ...base, current: [set(100, 8), set(100, 8), set(100, 8)], previous: [] })
     expect(result).toEqual({ kind: 'increase', weightKg: 100 + KG_STEP.barbell, restartReps: 6 })
   })
+  it('gradino scelto nelle impostazioni al posto del predefinito', () => {
+    const result = suggestProgression({ ...base, steps: { ...KG_STEP, barbell: 5 }, current: [set(100, 8), set(100, 8), set(100, 8)], previous: [] })
+    expect(result).toEqual({ kind: 'increase', weightKg: 105, restartReps: 6 })
+  })
   it('al massimo ma troppo vicino al limite → mantieni', () => {
     expect(suggestProgression({ ...base, current: [set(100, 8, 0), set(100, 8), set(100, 8)], previous: [] })?.kind).toBe('hold')
   })

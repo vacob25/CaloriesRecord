@@ -3,7 +3,7 @@ import { chromium, expect, test } from '@playwright/test'
 import { check, login, resetDatabase, seedProfile, wire } from './support/harness'
 
 // Barra in basso: Palestra, Cibi, Oggi (centro), Statistiche, Profilo; la voce in cui sei è verde; "Oggi" resta accesa
-// in Aggiungi pasto; la schermata nuova compare con una piccola animazione.
+// in Aggiungi pasto; la schermata nuova compare con una piccola animazione. Palestra apre la modalità Palestra (ADR-096).
 
 const GREEN = 'rgb(26, 127, 90)'
 
@@ -37,12 +37,17 @@ test('Step 34 · barra di navigazione: ordine, voce verde, Oggi al centro', asyn
   await expect.poll(() => bg('Oggi')).not.toBe(GREEN)
   check((await nav.locator('[aria-current="page"]').count()) === 1, 'una sola voce accesa')
 
+  // Palestra apre la modalità Palestra (ADR-096): barra propria, la X riporta a Oggi.
   await nav.getByRole('link', { name: 'Palestra', exact: true }).click()
   await p.getByRole('heading', { name: 'Palestra', exact: true }).waitFor()
-  await expect(nav.getByRole('link', { name: 'Palestra', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(nav).toHaveCount(0)
+  const gymNav = p.getByRole('navigation', { name: 'Navigazione palestra' })
+  check(JSON.stringify(await gymNav.getByRole('link').allTextContents()) === JSON.stringify(['Home', 'Progressi', 'Scheda', 'Storico']), 'barra della palestra: Home, Progressi, Scheda, Storico')
+  await expect(gymNav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page')
+  await p.getByRole('link', { name: 'Esci dalla palestra e torna a Oggi' }).click()
+  await expect(nav.getByRole('link', { name: 'Oggi', exact: true })).toHaveAttribute('aria-current', 'page')
 
   // Aggiungi pasto si raggiunge da Oggi e lascia Oggi acceso.
-  await nav.getByRole('link', { name: 'Oggi', exact: true }).click()
   await p.getByRole('link', { name: /Aggiungi/ }).first().click()
   await p.waitForURL(/\/aggiungi/)
   await expect(nav.getByRole('link', { name: 'Oggi', exact: true })).toHaveAttribute('aria-current', 'page')

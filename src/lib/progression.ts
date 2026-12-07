@@ -71,7 +71,7 @@ const totalRepsAt = (sets: readonly HistorySet[], weight: number): number => set
  * - riduci: ripetizioni in calo per due sedute di fila allo stesso carico (con questa e le due precedenti): −1 serie, +1 RIR.
  * `previous` = allenamenti confermati precedenti, dal più recente. Senza serie fatte a sufficienza → null (non si dice nulla).
  */
-export function suggestProgression(input: { equipment: EquipmentKey; planned: PlannedRange; current: readonly HistorySet[]; previous: readonly HistorySession[] }): Suggestion | null {
+export function suggestProgression(input: { equipment: EquipmentKey; steps?: Record<EquipmentKey, number>; planned: PlannedRange; current: readonly HistorySet[]; previous: readonly HistorySession[] }): Suggestion | null {
   const done = workSets(input.current) as HistorySet[]
   if (done.length === 0 || done.length < input.planned.sets) return null
   const top = input.planned.repsMax ?? input.planned.repsMin
@@ -79,7 +79,7 @@ export function suggestProgression(input: { equipment: EquipmentKey; planned: Pl
   if (atTop) {
     const tooHard = input.planned.rirMin !== null && done.some((set) => set.rir !== null && set.rir < input.planned.rirMin!)
     if (tooHard) return { kind: 'hold', reason: 'Ripetizioni al massimo ma più vicino al limite del previsto: stesso carico.' }
-    return { kind: 'increase', weightKg: Math.round((heaviest(done) + KG_STEP[input.equipment]) * 10) / 10, restartReps: input.planned.repsMin }
+    return { kind: 'increase', weightKg: Math.round((heaviest(done) + (input.steps ?? KG_STEP)[input.equipment]) * 10) / 10, restartReps: input.planned.repsMin }
   }
   const weight = heaviest(done)
   const now = totalRepsAt(done, weight)
@@ -96,9 +96,9 @@ export function suggestProgression(input: { equipment: EquipmentKey; planned: Pl
  * Carico e ripetizioni di partenza per un esercizio: se l'ultima volta soddisfaceva la regola dell'aumento, si parte dal carico
  * nuovo e dal basso del range; altrimenti null (si usa l'ultima volta com'è).
  */
-export function progressedStart(input: { equipment: EquipmentKey; planned: PlannedRange; previous: readonly HistorySession[] }): { weightKg: number; reps: number } | null {
+export function progressedStart(input: { equipment: EquipmentKey; steps?: Record<EquipmentKey, number>; planned: PlannedRange; previous: readonly HistorySession[] }): { weightKg: number; reps: number } | null {
   const [last, ...older] = input.previous
   if (!last) return null
-  const suggestion = suggestProgression({ equipment: input.equipment, planned: input.planned, current: last.sets, previous: older })
+  const suggestion = suggestProgression({ equipment: input.equipment, steps: input.steps, planned: input.planned, current: last.sets, previous: older })
   return suggestion?.kind === 'increase' ? { weightKg: suggestion.weightKg, reps: suggestion.restartReps } : null
 }

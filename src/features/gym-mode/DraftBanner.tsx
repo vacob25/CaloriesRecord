@@ -3,7 +3,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { errorMessage } from '../../data/dbErrors'
 import { useDraftSessions } from '../../data/queries'
 import { confirmDraftSession, deleteSessionRow } from '../../data/workoutSessions'
-import { AUTO_CLOSE_AFTER_HOURS } from '../../lib/autoClose'
 import { formatShortDate } from '../../lib/dates'
 import { Link } from 'react-router-dom'
 
@@ -25,7 +24,7 @@ export function DraftBanner() {
         <div key={item.id} role="status" className="rounded-card border border-amber bg-raised p-4">
           <p className="text-[15px] font-extrabold">Allenamento chiuso in automatico</p>
           <p className="mt-1 text-[14px] text-ink-2">
-            {item.dayName ?? 'Allenamento libero'} · {formatShortDate(item.date)}: dopo {AUTO_CLOSE_AFTER_HOURS} ore senza attività l’ho chiuso alle {item.endedAt ? timeOf(item.endedAt) : '–'} ({item.workSets} serie di lavoro). Non conta nelle statistiche finché non lo confermi.
+            {item.dayName ?? 'Allenamento libero'} · {formatShortDate(item.date)}: era fermo da ore, l’ho chiuso all’ultima attività {item.endedAt ? ` (${timeOf(item.endedAt)})` : ''}, con {item.workSets} serie di lavoro. Non conta nelle statistiche finché non lo confermi.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button type="button" disabled={confirm.isPending} onClick={() => confirm.mutate(item.id)} className="min-h-12 rounded-button bg-green text-[15px] font-extrabold text-surface disabled:opacity-60">

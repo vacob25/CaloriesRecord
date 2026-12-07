@@ -7,13 +7,13 @@ import { laterOf, type Pause, type SessionStatus } from './workoutSession'
 export const AUTO_CLOSE_AFTER_HOURS = 3
 export const AUTO_CLOSE_AFTER_MS = AUTO_CLOSE_AFTER_HOURS * 3600 * 1000
 
-/** Aperto (in corso o in pausa) e fermo da almeno 3 ore. Orari non validi o nel futuro non chiudono mai. */
-export function isForgotten(session: { status: SessionStatus; lastActivityAt: string }, now: string): boolean {
+/** Aperto (in corso o in pausa) e fermo da almeno `hours` ore (predefinito 3, cambiabile nelle impostazioni). Orari non validi o nel futuro non chiudono mai. */
+export function isForgotten(session: { status: SessionStatus; lastActivityAt: string }, now: string, hours: number = AUTO_CLOSE_AFTER_HOURS): boolean {
   if (session.status !== 'active' && session.status !== 'paused') return false
   const last = Date.parse(session.lastActivityAt)
   const current = Date.parse(now)
   if (Number.isNaN(last) || Number.isNaN(current)) return false
-  return current - last >= AUTO_CLOSE_AFTER_MS
+  return current - last >= hours * 3600 * 1000
 }
 
 /**

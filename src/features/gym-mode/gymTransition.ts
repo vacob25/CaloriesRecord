@@ -1,3 +1,6 @@
+import { getGymSettings } from '../../data/gymSettings'
+import { animationsOff } from '../../lib/gymSettings'
+
 // Animazione d'ingresso e di uscita dalla modalità Palestra (ADR-096). Usa le View Transitions del browser: il vecchio schermo
 // resta visibile mentre un cerchio scopre il nuovo. Dove non ci sono (Safari prima della 18) il cambio è istantaneo e restano
 // solo l'ingresso a cascata dei contenuti. Gli stili sono in `styles/index.css` (`html[data-gym-vt]`).
@@ -36,7 +39,7 @@ export const centerOf = (element: Element): Point => {
  */
 export function prepareGymTransition(kind: 'enter' | 'exit', origin: Point): void {
   const root = document.documentElement
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reduced = animationsOff(getGymSettings(), window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const duration = kind === 'enter' ? entryDuration(Date.now(), leftAt) : GYM_ENTRY_SHORT_MS + 100
   root.style.setProperty('--gym-x', `${Math.round(origin.x)}px`)
   root.style.setProperty('--gym-y', `${Math.round(origin.y)}px`)

@@ -7,6 +7,7 @@ interface Props {
   state: RestState
   now: string
   extraSeconds: number
+  extendSeconds: number
   nextName: string | null
   onExtend: () => void
   onSkip: () => void
@@ -16,7 +17,7 @@ interface Props {
  * Recupero: il conto parte dall'orario dell'ultima serie spuntata, quindi regge a telefono bloccato o app in secondo piano.
  * A metà superserie non c'è recupero ("subito l'altro esercizio"). Il segnale di fine è un bip (e una vibrazione se il telefono la ha).
  */
-export function RestBar({ state, now, extraSeconds, nextName, onExtend, onSkip }: Props) {
+export function RestBar({ state, now, extraSeconds, extendSeconds, nextName, onExtend, onSkip }: Props) {
   const clock = restClock(state, now, extraSeconds)
   useRestCue(clock.done, state.since)
 
@@ -39,7 +40,7 @@ export function RestBar({ state, now, extraSeconds, nextName, onExtend, onSkip }
         <div className="flex gap-2">
           {state.targetSeconds !== null && (
             <button type="button" onClick={onExtend} className="min-h-11 rounded-button border border-line px-3 text-[14px] font-bold">
-              +30 s
+              +{extendSeconds} s
             </button>
           )}
           <button type="button" onClick={onSkip} className="min-h-11 rounded-button border border-line px-3 text-[14px] font-bold">

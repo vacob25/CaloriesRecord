@@ -36,3 +36,13 @@ describe('autoCloseFields', () => {
     expect(autoCloseFields({ startedAt: '2026-12-06T09:00:00.000Z', lastActivityAt: '2026-12-06T08:00:00.000Z', pauses: [] }).endedAt).toBe('2026-12-06T09:00:00.000Z')
   })
 })
+
+describe('soglia dalle impostazioni', () => {
+  it('con 2 ore chiude prima, con 6 aspetta', () => {
+    const session = { status: 'active' as const, lastActivityAt: '2026-12-06T10:00:00.000Z' }
+    expect(isForgotten(session, '2026-12-06T12:00:00.000Z', 2)).toBe(true)
+    expect(isForgotten(session, '2026-12-06T12:00:00.000Z')).toBe(false)
+    expect(isForgotten(session, '2026-12-06T15:59:59.000Z', 6)).toBe(false)
+    expect(isForgotten(session, '2026-12-06T16:00:00.000Z', 6)).toBe(true)
+  })
+})

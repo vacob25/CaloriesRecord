@@ -2,7 +2,9 @@ import { DraftBanner } from './DraftBanner'
 import { HomeBodyMap } from './HomeBodyMap'
 import { Link } from 'react-router-dom'
 
+import { ErrorState } from '../../components/States'
 import { useToday } from '../../components/useToday'
+import { errorMessage } from '../../data/dbErrors'
 import { useActiveSession, useCoachPrograms, useRecentSessions } from '../../data/queries'
 import { blockProgress, isoWeekday, nextWorkout, weekOn, type CoachProgram } from '../../lib/coachProgram'
 import { addDays, formatLongDate, formatShortDate, weekRange } from '../../lib/dates'
@@ -29,6 +31,13 @@ export function GymHome() {
     <>
       <header className="flex items-center gap-2 px-5 pt-6">
         <h1 className="flex-1 text-[28px] font-extrabold leading-tight">Palestra</h1>
+        <Link to="/palestra/impostazioni" aria-label="Impostazioni palestra" className="flex size-11 items-center justify-center rounded-full bg-surface text-ink-2">
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+            <circle cx="16" cy="7" r="2" />
+            <circle cx="10" cy="17" r="2" />
+          </svg>
+        </Link>
         <Link
           to="/"
           viewTransition
@@ -44,7 +53,13 @@ export function GymHome() {
       <DraftBanner />
 
       <div className="gym-stagger space-y-3 px-5 pt-4">
-        <TodayCard program={program} storedId={stored?.id ?? null} today={today} runningId={running.data?.id ?? null} />
+        {programs.isError ? (
+          <ErrorState message={errorMessage(programs.error)} onRetry={() => void programs.refetch()} />
+        ) : programs.isPending ? (
+          <div role="status" aria-label="Caricamento della scheda" className="h-40 animate-pulse rounded-card bg-surface" />
+        ) : (
+          <TodayCard program={program} storedId={stored?.id ?? null} today={today} runningId={running.data?.id ?? null} />
+        )}
 
         {program && <WeekStrip program={program} today={today} />}
 
@@ -99,7 +114,7 @@ function TodayCard({ program, storedId, today, runningId }: { program: CoachProg
     return (
       <Card label="Oggi">
         <p className="text-[17px] font-extrabold">Blocco concluso</p>
-        <p className="mt-1 text-[14px] text-ink-2">{program.title} è finito il {formatLongDate(program.endDate)}.</p>
+        <p className="mt-1 text-[14px] text-ink-2">{program.title} è finito {formatLongDate(program.endDate)}.</p>
       </Card>
     )
   }
@@ -112,7 +127,7 @@ function TodayCard({ program, storedId, today, runningId }: { program: CoachProg
           S{next.week.number} di {program.weeksCount}
           {next.week.deload ? ' · scarico' : ''}
         </Chip>
-        {progress.status === 'before' && <Chip>Il blocco inizia il {formatLongDate(program.startDate)}</Chip>}
+        {progress.status === 'before' && <Chip>Il blocco inizia {formatLongDate(program.startDate)}</Chip>}
         {week === null && progress.status === 'running' && <Chip>Fuori settimana</Chip>}
       </div>
       <p className="mt-3 text-[24px] leading-tight font-extrabold">{next.session.title}</p>

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import { OfflineBanner } from '../../components/OfflineBanner'
+import { useGymSettings } from '../../data/gymSettings'
 import { useAutoClose } from './useAutoClose'
 import { GymNav } from './GymNav'
 import { showGymNav } from './gymNav'
@@ -19,6 +20,7 @@ export function GymLayout() {
   const keyboard = useKeyboardOpen()
   const nav = showGymNav(pathname) && !keyboard
   useAutoClose()
+  const motionOff = useGymSettings().animations === 'off'
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
@@ -34,7 +36,7 @@ export function GymLayout() {
   }, [])
 
   return (
-    <div data-gym className="min-h-dvh bg-bg text-ink">
+    <div data-gym data-motion={motionOff ? 'off' : undefined} className="min-h-dvh bg-bg text-ink">
       <main className={`mx-auto min-h-dvh max-w-[480px] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] ${showGymNav(pathname) ? 'pb-[calc(var(--spacing-nav)+env(safe-area-inset-bottom)+16px)]' : 'pb-[calc(env(safe-area-inset-bottom)+24px)]'}`}>
         <OfflineBanner />
         <div key={pathname} className="page-enter">

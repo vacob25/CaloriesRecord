@@ -1,32 +1,11 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
-
-import { closeForgottenSessions } from '../../data/workoutSessions'
+import { useActiveSession } from '../../data/queries'
 
 /**
- * Controlla gli allenamenti dimenticati (3 ore senza attività → bozza da confermare, ADR-099): all'avvio, quando l'app torna in
- * primo piano e all'apertura della modalità Palestra (il componente si monta lì). Idempotente: ripeterlo non cambia nulla.
- * Un errore non disturba: il controllo riparte al prossimo evento.
+ * Controlla gli allenamenti dimenticati (fermi da 3 ore o dalla soglia scelta nelle impostazioni → bozza da confermare,
+ * ADR-099/102): all'avvio, quando l'app torna in primo piano e all'apertura della modalità Palestra (il componente si monta lì).
+ * Il controllo vive nella lettura dell'allenamento aperto (`useActiveSession`), così all'apertura c'è una richiesta sola:
+ * qui basta tenerla montata. Idempotente; un errore di rete riprova al prossimo ritorno nell'app.
  */
 export function useAutoClose(): void {
-  const client = useQueryClient()
-  useEffect(() => {
-    let running = false
-    const check = async () => {
-      if (running) return
-      running = true
-      try {
-        const closed = await closeForgottenSessions(new Date().toISOString())
-        if (closed > 0) await client.invalidateQueries({ queryKey: ['workout_sessions'] })
-      } catch {
-        // Rete assente o sessione scaduta: riprova al prossimo evento.
-      } finally {
-        running = false
-      }
-    }
-    void check()
-    const onVisible = () => document.visibilityState === 'visible' && void check()
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [client])
+  useActiveSession()
 }

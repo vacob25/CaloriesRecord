@@ -8,6 +8,7 @@ import { ExerciseScreen } from '../features/gym/ExerciseScreen'
 import { ExercisesScreen } from '../features/gym/ExercisesScreen'
 import { GymHome } from '../features/gym-mode/GymHome'
 import { GymLayout } from '../features/gym-mode/GymLayout'
+import { GymSettingsScreen } from '../features/gym-mode/GymSettingsScreen'
 import { ProgressScreen } from '../features/gym-mode/ProgressScreen'
 import { SessionScreen } from '../features/gym/SessionScreen'
 import { SessionsScreen } from '../features/gym/SessionsScreen'
@@ -75,6 +76,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <GymHome /> },
       { path: 'progressi', element: <ProgressScreen /> },
+      { path: 'impostazioni', element: <GymSettingsScreen /> },
       { path: 'allenamento/nuovo', element: <StartSessionScreen /> },
       { path: 'allenamento/:id', element: <SessionScreen /> },
       { path: 'allenamenti', element: <SessionsScreen /> },

@@ -219,3 +219,11 @@ html[data-gym-vt='fade']::view-transition-new(root) {
     animation: none;
   }
 }
+
+/* Impostazioni palestra → "Animazioni" spente (ADR-102): come "riduci movimento", ma scelto nell'app. */
+[data-motion='off'] *,
+[data-motion='off'] *::before,
+[data-motion='off'] *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
+}

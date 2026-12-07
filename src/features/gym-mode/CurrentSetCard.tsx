@@ -2,7 +2,8 @@ import { useState } from 'react'
 
 import { EQUIPMENT_LABEL, muscleLabels } from '../../lib/exercises'
 import { formatNumber } from '../../lib/numbers'
-import { KG_STEP } from '../../lib/progression'
+import { useGymSettings } from '../../data/gymSettings'
+import { kgStepFor } from '../../lib/gymSettings'
 import { formatRest, formatReps, parseWeight } from '../../lib/workoutPlans'
 import { parseDoneReps, summarizeLast, type LastTime, type SessionExercise, type SessionSet } from '../../lib/workoutSession'
 import { inputClass } from '../../components/ui'
@@ -69,6 +70,7 @@ export function CurrentSetCard({ exercise, set, setIndex, partnerName, info, las
   const lastText = summarizeLast(last)
   const range = exercise.plannedRepsMin !== null ? formatReps(exercise.plannedRepsMin, exercise.plannedRepsMax) : null
   const [showNote, setShowNote] = useState(false)
+  const settings = useGymSettings()
   const rirText = info ? (info.weekRir && info.weekRir !== info.rir ? `${info.weekRir}` : info.rir) : null
 
   return (
@@ -102,7 +104,7 @@ export function CurrentSetCard({ exercise, set, setIndex, partnerName, info, las
 
       {(info?.why || info?.notes || exercise.note) && (
         <details className="rounded-button border border-line p-3">
-          <summary className="min-h-6 cursor-pointer text-[14px] font-bold">Note e perché</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-bold">Note e perché</summary>
           <div className="mt-2 space-y-2 text-[14px] text-ink-2">
             {info?.notes && <p>{info.notes}</p>}
             {info?.why && (
@@ -117,7 +119,7 @@ export function CurrentSetCard({ exercise, set, setIndex, partnerName, info, las
       )}
 
       <div className="grid grid-cols-1 gap-3">
-        <Stepper label="Peso" unit="kg" value={set.weightKg} step={KG_STEP[exercise.equipment]} onChange={(weightKg) => onPatch({ weightKg })} parse={parseWeight} format={(value) => formatNumber(value, 1)} />
+        <Stepper label="Peso" unit="kg" value={set.weightKg} step={kgStepFor(settings, exercise.equipment)} onChange={(weightKg) => onPatch({ weightKg })} parse={parseWeight} format={(value) => formatNumber(value, 1)} />
         <Stepper label="Ripetizioni" unit="rip." value={set.reps} step={1} onChange={(reps) => onPatch({ reps })} parse={parseDoneReps} format={(value) => String(value)} />
       </div>
 

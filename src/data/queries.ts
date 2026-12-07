@@ -20,6 +20,7 @@ import {
   type RecipeInput,
 } from './foods'
 import { resolveBarcode } from './barcode'
+import { getGymSettings } from './gymSettings'
 import { searchProducts } from './openFoodFacts'
 import {
   addDay,
@@ -270,8 +271,22 @@ export function useWorkoutActions() {
 }
 
 /** Sessione di allenamento in corso (per "Riprendi allenamento") e sessioni recenti. Sempre fresche: si guardano aprendo la Palestra. */
+/**
+ * L'allenamento aperto. La stessa lettura chiude quelli dimenticati con la soglia delle impostazioni (ADR-099, ADR-102): si
+ * ripete all'apertura, al ritorno nell'app (refetchOnWindowFocus) e quando un componente la monta. Se ha chiuso qualcosa,
+ * elenchi e bozze si ricaricano.
+ */
 export function useActiveSession() {
-  return useQuery({ queryKey: ['workout_sessions', 'active'], queryFn: getActiveSession, staleTime: 0 })
+  const client = useQueryClient()
+  return useQuery({
+    queryKey: ['workout_sessions', 'active'],
+    queryFn: async () => {
+      const { active, closed } = await getActiveSession(new Date().toISOString(), getGymSettings().autoCloseHours)
+      if (closed > 0) void client.invalidateQueries({ queryKey: ['workout_sessions'], predicate: (query) => query.queryKey[1] !== 'active' })
+      return active
+    },
+    staleTime: 0,
+  })
 }
 
 /** Allenamenti confermati in un intervallo di date (mappa del corpo, progressi). */

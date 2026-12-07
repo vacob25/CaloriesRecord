@@ -51,8 +51,8 @@ export function CoachStart({ program, today, exercises, initialWeek, initialSess
       <p className="text-[15px] text-ink-2">
         {program.title}: scegli la settimana e la seduta. Serie, ripetizioni e recuperi sono quelli di quella settimana.
       </p>
-      {progress.status === 'before' && <p className="text-[13px] text-muted">Il blocco inizia il {formatLongDate(program.startDate)}: puoi comunque provare una settimana a scelta.</p>}
-      {progress.status === 'after' && <p className="text-[13px] text-muted">Il blocco è finito il {formatLongDate(program.endDate)}: puoi comunque ripetere una settimana a scelta.</p>}
+      {progress.status === 'before' && <p className="text-[13px] text-muted">Il blocco inizia {formatLongDate(program.startDate)}: puoi comunque provare una settimana a scelta.</p>}
+      {progress.status === 'after' && <p className="text-[13px] text-muted">Il blocco è finito {formatLongDate(program.endDate)}: puoi comunque ripetere una settimana a scelta.</p>}
       <Segmented
         label="Settimana"
         options={program.weeks.map((item) => ({ value: item.number, label: `S${item.number}`, hint: item.number === currentWeek ? 'questa settimana' : undefined }))}

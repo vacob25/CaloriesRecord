@@ -174,3 +174,18 @@ export function substituteExercise(session: Session, exerciseId: string, replace
   }
 }
 
+
+/**
+ * Appena spuntata una serie, la serie dopo dello stesso esercizio (dello stesso tipo e ancora da fare) riprende peso e ripetizioni
+ * che le mancano: senza storico non si riscrivono a ogni serie. Valori già presenti (dalla scheda o dall'ultima volta) restano.
+ */
+export function carryForward(sets: readonly SessionSet[], doneSetId: string): { setId: string; patch: { weightKg?: number; reps?: number } } | null {
+  const index = sets.findIndex((set) => set.id === doneSetId)
+  const source = sets[index]
+  const next = sets.slice(index + 1).find((set) => !set.done && set.kind === source?.kind)
+  if (!source || !next) return null
+  const patch: { weightKg?: number; reps?: number } = {}
+  if (next.weightKg === null && source.weightKg !== null) patch.weightKg = source.weightKg
+  if (next.reps === null && source.reps !== null) patch.reps = source.reps
+  return Object.keys(patch).length > 0 ? { setId: next.id, patch } : null
+}

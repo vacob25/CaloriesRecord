@@ -122,6 +122,9 @@ Pulsante principale "Inizia allenamento" / "Riprendi allenamento: <giorno>". Ses
 ### Palestra · Modalità Palestra (Gym V2, ADR-096)
 Schermo intero senza la barra dell'app, tema scuro (`[data-gym]`, stessi nomi di token, valori scuri; accento ciano; **rosso e ambra riservati alla mappa muscolare**). Home Gym: X in alto verso Oggi, card "Oggi" con "Avvia", striscia Lun-Dom (palestra/calcio/partita/riposo, oggi evidenziato, il significato sta anche nel testo), statistiche con anello, segnaposto mappa, accessi a schede ed esercizi. Barra Home · Progressi · Scheda · Storico solo nelle schermate di primo livello. Numeri (kg, rip., timer) in font condensato con cifre di larghezza fissa. Nell'app principale la mini-barra "Allenamento in corso · mm:ss" sta sopra la barra inferiore.
 
+### Palestra · Impostazioni (Gym V2, ADR-102)
+Icona a cursori accanto alla X nella Home Gym → `/palestra/impostazioni`: scelte a pulsanti (chiusura automatica 2/3/4/6 ore, +15/30/60 s), interruttori (suono, vibrazione, animazioni, schermo acceso) e un menu per il gradino del carico di ogni attrezzo con il predefinito indicato. Animazioni spente = `data-motion="off"` sul layout: niente animazioni né transizioni, come con "riduci movimento". Chip delle serie nell'elenco esercizi almeno 44 × 44 px; il nome per VoiceOver contiene il testo visibile ("Serie 1 fatta: 40×8"). La mini-barra dice "Allenamento in pausa" e non conta il tempo delle pause.
+
 ## Stati comuni
 Caricamento = scheletro con la stessa forma del contenuto. Errore = messaggio + "Riprova". Vuoto = frase + azione. Offline = banner "Serve la connessione". L'avviso "Nuova versione disponibile" (Aggiorna / Dopo) sta sopra l'avviso "Aggiunto · Annulla": i due non si sovrappongono mai.
 
