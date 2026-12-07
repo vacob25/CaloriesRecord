@@ -343,5 +343,17 @@
       ],
       "holdLoads": true
     }
-  ]
+  ],
+  "blockTest": {
+    "exerciseIds": [
+      "salto",
+      "croci"
+    ],
+    "fromWeek": 1,
+    "toWeek": 2
+  },
+  "signals": {
+    "sleepLowHours": 6,
+    "fatigueHigh": 8
+  }
 }

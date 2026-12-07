@@ -132,6 +132,12 @@ export const coachProgramSchema = z
         }),
       )
       .default([]),
+    /** Test di fine blocco (ADR-101): esercizi da confrontare tra la settimana `fromWeek` e `toWeek`. Dal file, non dal codice. */
+    blockTest: z.object({ exerciseIds: z.array(key).min(1), fromWeek: z.number().int().min(1).max(52), toWeek: z.number().int().min(1).max(52) }).optional(),
+    /** Soglie dei segnali (ADR-101); ognuna è facoltativa: senza, il segnale non compare. Le soglie non stanno nel codice. */
+    signals: z.object({ sleepLowHours: z.number().min(0).max(24).optional(), fatigueHigh: z.number().int().min(1).max(10).optional() }).default({}),
+    /** Slittamenti del blocco (pulsante "Sposta il blocco"): le sedute saltate fino a `on` non contano più come perse. */
+    shifts: z.array(z.object({ week: z.number().int().min(1).max(52), days: z.number().int().min(1).max(60), on: day })).default([]),
     checkin: z.object({
       intro: text,
       columns: z.array(shortText).min(1),
@@ -161,6 +167,11 @@ export const coachProgramSchema = z
     })
     if (program.checkin.waistWeeks.some((week) => week > program.weeksCount)) ctx.addIssue({ code: 'custom', message: 'settimana della vita fuori dal blocco', path: ['checkin', 'waistWeeks'] })
     if (program.endDate < program.startDate) ctx.addIssue({ code: 'custom', message: 'fine del blocco prima dell’inizio', path: ['endDate'] })
+    if (program.blockTest) {
+      const all = new Set(program.sessions.flatMap((session) => session.exercises.map((exercise) => exercise.id)))
+      for (const id of program.blockTest.exerciseIds) if (!all.has(id)) ctx.addIssue({ code: 'custom', message: `test di fine blocco: esercizio "${id}" inesistente`, path: ['blockTest'] })
+      if (program.blockTest.toWeek > program.weeksCount || program.blockTest.fromWeek > program.blockTest.toWeek) ctx.addIssue({ code: 'custom', message: 'test di fine blocco: settimane incoerenti', path: ['blockTest'] })
+    }
     program.matchRules.forEach((rule, index) => {
       const session = program.sessions.find((item) => item.id === rule.sessionId)
       if (!session) ctx.addIssue({ code: 'custom', message: `regola "${rule.id}": seduta "${rule.sessionId}" inesistente`, path: ['matchRules', index] })

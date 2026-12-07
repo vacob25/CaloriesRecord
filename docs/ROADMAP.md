@@ -272,6 +272,13 @@ Accettazione:
 - Spunti le serie, aggiungi/togli serie, salti o aggiungi esercizi; ricaricando la pagina tutto resta.
 - Termina riassume i saltati; lo storico non cambia se poi rinomini l'esercizio.
 - Con una sessione aperta non se ne avvia un'altra.
+## Step 46 · Sezione Progressi (Gym V2, prompt 6, ADR-101)
+- [x] Panoramica del blocco: settimana, aderenza, "Sposta il blocco", doppia progressione, serie contro target, durata, test di fine blocco.
+- [x] Esercizi con grafici (carico, rip., e1RM, volume), record, ultima volta, stato; segnali dal piano e "Scrivi al coach".
+- [x] Bilanciamento spinta/tirata, giorni dall'ultimo allenamento, report settimanale, CSV.
+- [ ] Da decidere: soglia di "fatica alta" (da scrivere nella scheda), destra/sinistra e correlazioni (non fatti).
+- [ ] Da provare sull'iPhone: condivisione del CSV e del report, "Sposta il blocco" sui dati veri.
+
 ## Step 45 · Mappa del corpo (Gym V2, prompt 5, ADR-100)
 - [x] SVG fronte/retro con 15 regioni; giallo tratteggiato 1–69 %, rosso ≥ 70 %, rosso intenso > 100 % del target della scheda.
 - [x] Filtro periodo, pannello al tocco (serie/target, ultimi esercizi, ultimo allenamento, andamento), indicatore Salti, mini mappa in Home e nel riepilogo.
