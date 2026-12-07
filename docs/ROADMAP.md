@@ -278,7 +278,8 @@ Accettazione:
 - [x] Accessibilità: chip delle serie a 44 px, nomi per VoiceOver col testo visibile; axe esteso alle schermate Gym V2.
 - [x] e2e `step47-gym-v2` (flusso completo, chiusura automatica, migrazione da dati vecchi); step 34, 36, 37 aggiornati alla modalità Palestra.
 - [x] Documento finale `docs/GYM_V2.md` con checklist QA.
-- [ ] Da decidere: unità kg/lb (non fatta: contrasta con le regole del progetto).
+- [x] Unità: solo kg (deciso 07/12/2026).
+- [ ] Testo dinamico secondo le regole iOS (Dynamic Type): deciso, da fare in uno step successivo.
 - [ ] Da provare sull'iPhone: le voci "manuale" della checklist in `docs/GYM_V2.md`.
 
 ## Step 46 · Sezione Progressi (Gym V2, prompt 6, ADR-101)

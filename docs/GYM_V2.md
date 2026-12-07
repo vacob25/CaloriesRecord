@@ -32,8 +32,8 @@ Riepilogo dei 7 prompt della modalità Palestra (ADR-096 … ADR-102), come prep
 
 ## Problemi noti e decisioni aperte
 
-- **kg/lb non fatto.** Il prompt lo chiede, ma `CLAUDE.md` fissa le unità in kg e la scheda è in kg: va deciso esplicitamente.
-- **Testo dinamico iOS:** i testi sono in px; Safari ingrandisce con lo zoom, ma la PWA installata non ha il menu "aA" e non segue "Dimensioni testo" di iOS. Passare a `rem` + `-apple-system-body` è un lavoro su tutta l'app.
+- **Unità: solo kg** (deciso il 07/12/2026). Niente lb.
+- **Testo dinamico iOS:** deciso il 07/12/2026 di seguire le regole iOS (Dynamic Type), da fare in uno step successivo. Oggi i testi sono in px; Safari ingrandisce con lo zoom, ma la PWA installata non ha il menu "aA" e non segue "Dimensioni testo" di iOS. Passare a `rem` + `-apple-system-body` è un lavoro su tutta l'app.
 - **Segnali solo ad app aperta:** fine recupero e chiusura automatica scattano quando l'app è aperta o torna in primo piano (niente notifiche locali in una PWA; nessuna vibrazione su iPhone).
 - **Coda dei salvataggi in memoria:** senza rete le modifiche aspettano e partono al ritorno, ma se l'app viene chiusa mentre è offline quelle non ancora inviate si perdono.
 - Da decidere (dai prompt precedenti): soglia di "fatica alta" (non nel PDF), banda del peso fermo 0,10 kg/sett., gradini predefiniti del carico, interruttore "Relativo" della mappa, destra/sinistra e correlazioni (non fatti).
@@ -51,7 +51,7 @@ Esito: ✅ verificato · 🧪 coperto da test automatico · 📱 da provare sull
 | Interruttore animazioni | ✅ | `data-motion="off"` spegne animazioni e transizioni; `gymSettings.test` (`animationsOff`) |
 | Suono e vibrazione disattivabili | ✅ | `beep()` legge le impostazioni; vibrazione solo `navigator.vibrate?.()` |
 | Soglia di chiusura automatica | 🧪 | `autoClose.test` (2 e 6 ore), `step47` (6 ore resta aperto, 3 ore bozza) |
-| Unità kg/lb | ❌ | In contrasto con le regole del progetto, da decidere |
+| Unità kg/lb | ✅ | Deciso: solo kg |
 | Timer: +N s configurabile | ✅ | Pulsante "+15/30/60 s" dalle impostazioni |
 | Gradino del carico per attrezzo | 🧪 | `gymSettings.test`, `progression.test` (gradino dalle impostazioni) |
 | VoiceOver: nomi e ruoli | 🧪 / 📱 | axe su tutte le schermate palestra; ascolto reale con VoiceOver da fare |
