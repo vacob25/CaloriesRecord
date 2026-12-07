@@ -104,3 +104,11 @@ Limiti da dichiarare all'utente: 7700 kcal/kg è una semplificazione (l'aumento 
 - Ogni cibo ha un'unità: `g` o `ml`. Per i liquidi (`ml`) i valori sono per 100 ml, come sulle etichette: nessuna densità. Nelle ricette un ingrediente in ml conta come grammi per il peso totale.
 - Porzioni casalinghe: nome + quantità nell'unità del cibo (es. "1 uovo medio", 50 g). Si scelgono a passi di ½ (`PORTION_COUNT_STEP`), mai sotto ½; quantità = porzione × numero.
 - Acqua: da 1 a `WATER_ML_MAX` (5000) ml per singola aggiunta e per contenitore; obiettivo facoltativo, scritto in litri, al massimo `WATER_GOAL_MAX_L` (10 L, solo contro gli errori di battitura). L'acqua non ha calorie e sta in una tabella sua (`water_entries`), fuori dal diario dei pasti.
+
+## 12. Progressi in palestra (Gym V2, ADR-101)
+- **Punto di un esercizio** (per allenamento confermato): carico massimo delle serie di lavoro, ripetizioni migliori con quel carico, e1RM (Epley, §allenamenti), volume = Σ kg × rip. Riscaldamenti, esercizi saltati e bozze non contano.
+- **Migliorato** (doppia progressione della scheda): più carico, oppure stesso carico con più ripetizioni, rispetto all'ultima volta. **In calo**: ripetizioni in diminuzione per due sedute di fila allo stesso carico. Con una sola misura non si parla di andamento.
+- **Settimana del blocco "ok"**: almeno un esercizio migliorato rispetto all'ultima volta in cui è stato fatto; la prima settimana con dati è la base.
+- **Peso medio fermo da 2 settimane**: la media mobile a 7 giorni di oggi e di 14 giorni fa differiscono, a settimana, per meno di `MAINTAIN_BAND_KG_WEEK` (0,10 kg, stessa banda del mantenimento, §4). Da confermare con l'uso.
+- **Soglie del check-in** (sonno basso, fatica alta): solo se scritte nella scheda (`signals`); senza soglia l'avviso non compare. Il numero non sta nel codice.
+- **Sedute perse**: la seduta del piano il cui giorno è passato senza un allenamento confermato di quella seduta e settimana; "Sposta il blocco" allunga la settimana indicata e fa scorrere le successive, e le sedute perse fino a quel giorno non contano più.

@@ -9,6 +9,8 @@
   --color-*: initial;
   --color-bg: #f4f6f9;
   --color-surface: #ffffff;
+  /* Secondo livello di superficie: nel tema chiaro è lo sfondo, nella palestra è più chiaro della card. */
+  --color-raised: #f4f6f9;
   --color-ink: #15171e;
   --color-ink-2: #3a3f4b;
   --color-muted: #5b6170;
@@ -20,6 +22,14 @@
   --color-orange: #e9861f;
   --color-orange-text: #a35200;
   --color-magenta: #b83e95;
+  /* Avvisi e mappa muscolare: giallo = parziale, rosso = pieno, rosso intenso = oltre il target (ADR-100). */
+  --color-amber: #b7791f;
+  --color-heat-none: #c9d0da;
+  --color-heat: #d64545;
+  --color-heat-strong: #a31f1f;
+
+  /* Numeri della palestra (kg, rip, timer): condensato dell'iPhone, senza font in più (ADR-096). */
+  --font-num: 'Avenir Next Condensed', 'HelveticaNeue-CondensedBold', 'Arial Narrow', 'Roboto Condensed', var(--font-sans);
 
   --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
@@ -83,4 +93,137 @@
 }
 .page-enter {
   animation: page-enter 0.28s ease-out;
+}
+
+/*
+ * Modalità Palestra (ADR-096): stessi token del design, valori scuri. Vale solo dentro [data-gym] (GymLayout), quindi le schermate
+ * palestra già scritte si adattano senza cambiare una riga. Rosso e ambra sono riservati alla mappa muscolare e agli avvisi
+ * (il token "orange" qui diventa indaco, "magenta" lilla). Contrasti: ink su bg 15:1, muted su surface 6,9:1, testo scuro su accento 8,5:1.
+ */
+[data-gym] {
+  --color-bg: #0e1116;
+  --color-surface: #171c24;
+  --color-raised: #212833;
+  --color-ink: #eaf0f7;
+  --color-ink-2: #c3ccd8;
+  --color-muted: #9aa6b6;
+  --color-line: #2a313c;
+  --color-green: #38bdf8;
+  --color-green-dark: #7dd3fc;
+  --color-green-tint: #0f3347;
+  --color-blue: #7aa2ff;
+  --color-orange: #a5b4fc;
+  --color-orange-text: #c7d2fe;
+  --color-magenta: #d8b4fe;
+  --color-amber: #f5c542;
+  --color-heat-none: #4a5565;
+  --color-heat: #ef5b5b;
+  --color-heat-strong: #ff3b3b;
+  color-scheme: dark;
+}
+
+/* Ingresso a cascata dei contenuti della Home Gym (spento da "riduci movimento" dal blocco in cima). */
+@keyframes gym-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gym-stagger > * {
+  animation: gym-rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.gym-stagger > :nth-child(1) { animation-delay: 0ms; }
+.gym-stagger > :nth-child(2) { animation-delay: 50ms; }
+.gym-stagger > :nth-child(3) { animation-delay: 100ms; }
+.gym-stagger > :nth-child(4) { animation-delay: 150ms; }
+.gym-stagger > :nth-child(5) { animation-delay: 200ms; }
+.gym-stagger > :nth-child(6) { animation-delay: 250ms; }
+.gym-stagger > :nth-child(n + 7) { animation-delay: 300ms; }
+@media (prefers-reduced-motion: reduce) {
+  .gym-stagger > * {
+    animation: none;
+  }
+}
+
+/* Onda d'ingresso e d'uscita: View Transition solo quando l'app la chiede (html[data-gym-vt]). */
+@keyframes gym-reveal {
+  from { clip-path: circle(0 at var(--gym-x) var(--gym-y)); }
+  to { clip-path: circle(var(--gym-r) at var(--gym-x) var(--gym-y)); }
+}
+@keyframes gym-hide {
+  from { clip-path: circle(var(--gym-r) at var(--gym-x) var(--gym-y)); }
+  to { clip-path: circle(0 at var(--gym-x) var(--gym-y)); }
+}
+@keyframes gym-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+html[data-gym-vt]::view-transition-old(root),
+html[data-gym-vt]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-gym-vt='enter']::view-transition-new(root) {
+  animation: gym-reveal var(--gym-ms) cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+html[data-gym-vt='exit']::view-transition-old(root) {
+  z-index: 2;
+  animation: gym-hide var(--gym-ms) cubic-bezier(0.6, 0, 0.7, 0.3) both;
+}
+html[data-gym-vt='fade']::view-transition-new(root) {
+  animation: gym-fade var(--gym-ms) ease-out both;
+}
+
+/* Record battuto: il badge "salta" una volta (spento da "riduci movimento"). */
+@keyframes gym-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.gym-pop {
+  animation: gym-pop 420ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gym-pop {
+    animation: none;
+  }
+}
+
+/* Mappa del corpo: le regioni si "riempiono" una dopo l'altra all'apertura (spento da "riduci movimento"). */
+@keyframes gym-fill {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.gym-fill {
+  animation: gym-fill 450ms ease-out both;
+  animation-delay: var(--i, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gym-fill {
+    animation: none;
+  }
+}
+
+/* Impostazioni palestra → "Animazioni" spente (ADR-102): come "riduci movimento", ma scelto nell'app. */
+[data-motion='off'] *,
+[data-motion='off'] *::before,
+[data-motion='off'] *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
 }

@@ -1,5 +1,6 @@
 import { effectiveExercise, type CoachExercise, type CoachProgram, type CoachSession, type EffectiveExercise } from './coachProgram'
 import { normalizeText } from './search'
+import { shiftRir } from './progression'
 import type { EquipmentKey, Exercise, MuscleKey } from './exercises'
 import { prefillSets, lastKey, type LastTime, type Session, type SessionExercise } from './workoutSession'
 
@@ -64,6 +65,10 @@ export function guessEquipment(name: string): EquipmentKey {
 /** Un esercizio della seduta, con i valori della settimana scelta già tradotti nei campi della sessione. */
 export interface PlannedExercise {
   coachId: string
+  /** Lettera della superserie del piano. */
+  supersetGroup: string | null
+  /** Gruppo muscolare del piano (chiave del file della scheda): su questo si contano le serie dirette. */
+  planMuscle: string
   name: string
   sets: number
   repsMin: number | null
@@ -74,7 +79,7 @@ export interface PlannedExercise {
   note: string
 }
 
-function prescriptionNote(item: EffectiveExercise, session: CoachSession): string {
+function prescriptionNote(item: EffectiveExercise, session: CoachSession, matchReason: string | null = null): string {
   const { exercise } = item
   const parts: string[] = []
   const rir = item.rir.trim()
@@ -86,6 +91,7 @@ function prescriptionNote(item: EffectiveExercise, session: CoachSession): strin
     const partner = session.exercises.filter((other) => other.superset === exercise.superset && other.id !== exercise.id)
     parts.push(`Superserie ${exercise.superset}${partner.length > 0 ? ` con ${partner.map((other) => other.order).join(', ')}` : ''}`)
   }
+  if (matchReason) parts.push(matchReason)
   if (item.deloaded) parts.push(`Scarico: ${item.baseSets}→${item.sets} serie`)
   if (exercise.modifiers.length > 0) parts.push(exercise.modifiers.join(', '))
   if (exercise.alternative) parts.push(`Alternativa: ${exercise.alternative}`)
@@ -95,13 +101,26 @@ function prescriptionNote(item: EffectiveExercise, session: CoachSession): strin
 }
 
 /** Gli esercizi della seduta nella settimana scelta, nell'ordine della scheda. */
-export function planCoachSession(program: CoachProgram, session: CoachSession, weekNumber: number): PlannedExercise[] {
+export function planCoachSession(program: CoachProgram, session: CoachSession, weekNumber: number, matchRuleId: string | null = null): PlannedExercise[] {
+  const rule = matchRuleId ? program.matchRules.find((candidate) => candidate.id === matchRuleId && candidate.sessionId === session.id) : undefined
   return session.exercises.map((exercise: CoachExercise) => {
-    const item = effectiveExercise(program, exercise, weekNumber)
+    const base = effectiveExercise(program, exercise, weekNumber)
+    const adjustment = rule?.adjustments.find((candidate) => candidate.exerciseId === exercise.id)
+    // Partita dura (ADR-098): il RIR si sposta e/o le serie cambiano, e il motivo si vede nella nota. Numeri dalla scheda, non dall'app.
+    const item = adjustment
+      ? {
+          ...base,
+          rir: adjustment.rirDelta ? shiftRir(base.rir, adjustment.rirDelta) : base.rir,
+          weekRir: base.weekRir && adjustment.rirDelta ? shiftRir(base.weekRir, adjustment.rirDelta) : base.weekRir,
+          sets: adjustment.sets ?? base.sets,
+        }
+      : base
     const reps = parseCoachReps(item.reps)
     const name = item.name.length > NAME_MAX ? item.name.slice(0, NAME_MAX) : item.name
     return {
       coachId: exercise.id,
+      supersetGroup: exercise.superset ?? null,
+      planMuscle: exercise.muscle,
       name,
       sets: Math.min(Math.max(item.sets, 1), 20),
       repsMin: reps?.min ?? null,
@@ -109,7 +128,7 @@ export function planCoachSession(program: CoachProgram, session: CoachSession, w
       restSeconds: parseCoachRest(exercise.rest),
       equipment: guessEquipment(item.name),
       primaryMuscles: coachMuscles(exercise.muscle),
-      note: prescriptionNote(item, session),
+      note: prescriptionNote(item, session, adjustment && rule ? `${rule.hardLabel}${adjustment.sets !== undefined ? `: ${base.sets}→${adjustment.sets} serie` : ''}${adjustment.rirDelta ? `, RIR ${adjustment.rirDelta > 0 ? '+' : ''}${adjustment.rirDelta}` : ''}` : null),
     }
   })
 }
@@ -149,6 +168,8 @@ export interface BuildCoachSessionInput {
   /** Parallelo a `planned`. */
   resolved: readonly ResolvedExercise[]
   last: ReadonlyMap<string, LastTime>
+  /** Etichetta della regola partita applicata ("Partita molto dura"), per ricordarla nella nota. */
+  matchLabel?: string | null
 }
 
 /** La sessione di Palestra per la seduta del coach: nome "Blocco · S3", giorno "Lunedì · Gambe", riscaldamento e defaticamento nella nota. */
@@ -173,10 +194,13 @@ export function buildCoachSession(input: BuildCoachSessionInput, newId: () => st
       plannedRestSeconds: item.restSeconds,
       status: 'todo',
       note: item.note,
+      supersetGroup: item.supersetGroup,
+      planExerciseId: item.coachId,
+      planMuscle: item.planMuscle,
       sets: prefillSets({ sets: item.sets, repsMin: item.repsMin, repsPerSet: [], weightsKg: [] }, input.last.get(lastKey({ catalogId, userExerciseId })), newId),
     }
   })
-  const note = [`Riscaldamento: ${input.session.warmup}`, `Defaticamento: ${input.session.cooldown}`].join('\n')
+  const note = [...(input.matchLabel ? [`${input.matchLabel}: carichi più prudenti oggi`] : []), `Riscaldamento: ${input.session.warmup}`, `Defaticamento: ${input.session.cooldown}`].join('\n')
   return {
     id: input.id,
     date: input.date,
@@ -184,9 +208,15 @@ export function buildCoachSession(input: BuildCoachSessionInput, newId: () => st
     endedAt: null,
     planId: null,
     dayId: null,
-    planName: `${input.program.title} · S${input.week}`,
+    planName: `${input.program.title} · S${input.week}`.slice(0, 80),
     dayName: `${input.session.dayLabel} · ${input.session.title}`,
     note: note.length > SESSION_NOTE_MAX ? `${note.slice(0, SESSION_NOTE_MAX - 1)}…` : note,
+    status: 'active',
+    lastActivityAt: input.now,
+    pauses: [],
+    planKey: input.program.id,
+    planSessionId: input.session.id,
+    weekIndex: input.week,
     exercises,
   }
 }

@@ -217,6 +217,22 @@ Accettazione:
 - `npm run test:e2e` passa da zero seguendo `tests/e2e/README.md`; ogni test parte da un database pulito e non dipende dall'ordine.
 - La CI gira su ogni PR senza segreti e senza toccare il progetto reale; se fallisce, il report è scaricabile.
 
+## Step 42 · Gym V2, prompt 2: dati e motore allenamento (richiesta dell'utente del 4/12/2026, ADR-097)
+Fare: migrazione 021 (stato, ultima attività, pause, legame con il piano, RIR/nota/dolore per serie); `lib/workoutStats.ts` (serie dirette, volume, e1RM, miglior serie, record, settimana del blocco); pause e durata in `lib/workoutSession.ts`.
+Accettazione:
+- La migrazione su dati vecchi non perde nulla: le sessioni diventano `active` o `completed` con ultima attività coerente.
+- Le serie dirette di una settimana completata del piano coincidono con la tabella dei target (verificato sul file vero per S1-S5).
+- Bozze e sessioni in corso non entrano in serie dirette, record e "Ultima volta".
+- Test verdi su tutte le funzioni (e1RM, record, pause, intervallo date, secondari separati).
+
+## Step 41 · Gym V2, prompt 1: modalità Palestra (richiesta dell'utente del 4/12/2026, ADR-096)
+Fare: `GymLayout` senza barra inferiore, tema scuro scoped, animazione d'ingresso e d'uscita, Home Gym (Oggi dal piano, settimana, statistiche, segnaposto mappa), navigazione Home · Progressi · Scheda · Storico, mini-barra "Allenamento in corso". Seguono, ognuno con il tuo ok: 2 dati e motore, 3 allenamento attivo, 4 auto-chiusura, 5 mappa del corpo, 6 progressi, 7 rifinitura e QA.
+Accettazione:
+- Toccando Palestra la barra inferiore non c'è; la X della Home Gym riporta a Oggi anche con un allenamento attivo, che riappare nella mini-barra.
+- Le schermate della palestra sono scure, il resto dell'app no; rosso e ambra non compaiono nella palestra.
+- Con "riduci movimento" c'è solo una dissolvenza; il rientro entro 60 secondi usa l'animazione breve.
+- axe: 0 violazioni sulla Home Gym; aree toccabili ≥ 44 px.
+
 ## Step 40 · Scheda del coach, parte C: allenarsi dalla scheda (richiesta dell'utente del 4/12/2026, ADR-095)
 Fare: "Inizia allenamento" propone la scheda del coach con scelta di settimana e seduta; l'allenamento si precompila con esercizi, serie, ripetizioni e recupero di quella settimana e con RIR, tempo, superserie e note nella nota dell'esercizio; "Avvia questa seduta" in Panoramica e Sedute. Nessuna migrazione. Restano della parte C: foto del 10 gennaio (solo sul dispositivo) e promemoria della domenica.
 Accettazione:
@@ -256,6 +272,41 @@ Accettazione:
 - Spunti le serie, aggiungi/togli serie, salti o aggiungi esercizi; ricaricando la pagina tutto resta.
 - Termina riassume i saltati; lo storico non cambia se poi rinomini l'esercizio.
 - Con una sessione aperta non se ne avvia un'altra.
+## Step 47 · Rifinitura, prestazioni e QA (Gym V2, prompt 7, ADR-102)
+- [x] Impostazioni palestra: chiusura automatica, +N s del recupero, suono, vibrazione, animazioni, schermo acceso, gradino del carico per attrezzo.
+- [x] Stati di caricamento ed errore in Home Palestra e Progressi; una richiesta sola per allenamento aperto + chiusura automatica.
+- [x] Accessibilità: chip delle serie a 44 px, nomi per VoiceOver col testo visibile; axe esteso alle schermate Gym V2.
+- [x] e2e `step47-gym-v2` (flusso completo, chiusura automatica, migrazione da dati vecchi); step 34, 36, 37 aggiornati alla modalità Palestra.
+- [x] Documento finale `docs/GYM_V2.md` con checklist QA.
+- [x] Unità: solo kg (deciso 07/12/2026).
+- [ ] Testo dinamico secondo le regole iOS (Dynamic Type): deciso, da fare in uno step successivo.
+- [ ] Da provare sull'iPhone: le voci "manuale" della checklist in `docs/GYM_V2.md`.
+
+## Step 46 · Sezione Progressi (Gym V2, prompt 6, ADR-101)
+- [x] Panoramica del blocco: settimana, aderenza, "Sposta il blocco", doppia progressione, serie contro target, durata, test di fine blocco.
+- [x] Esercizi con grafici (carico, rip., e1RM, volume), record, ultima volta, stato; segnali dal piano e "Scrivi al coach".
+- [x] Bilanciamento spinta/tirata, giorni dall'ultimo allenamento, report settimanale, CSV.
+- [ ] Da decidere: soglia di "fatica alta" (da scrivere nella scheda), destra/sinistra e correlazioni (non fatti).
+- [ ] Da provare sull'iPhone: condivisione del CSV e del report, "Sposta il blocco" sui dati veri.
+
+## Step 45 · Mappa del corpo (Gym V2, prompt 5, ADR-100)
+- [x] SVG fronte/retro con 15 regioni; giallo tratteggiato 1–69 %, rosso ≥ 70 %, rosso intenso > 100 % del target della scheda.
+- [x] Filtro periodo, pannello al tocco (serie/target, ultimi esercizi, ultimo allenamento, andamento), indicatore Salti, mini mappa in Home e nel riepilogo.
+- [x] Solo allenamenti confermati; elenco testuale per l'accessibilità.
+- [ ] Da provare sull'iPhone: fluidità dell'animazione, scorrimento fronte/retro, tocco sulle regioni piccole.
+
+## Step 44 · Chiusura automatica dell'allenamento dimenticato (Gym V2, prompt 4, ADR-099)
+- [x] 3 ore di inattività → bozza con fine all'ultima attività; controllo all'avvio, al ritorno nell'app e all'apertura di Gym Mode; idempotente.
+- [x] Banner Conferma / Elimina in Home Palestra; bozze escluse da statistiche, "ultima volta" e conteggio settimanale.
+- [ ] Da provare sull'iPhone: allenamento lasciato aperto > 3 ore (o `last_activity_at` ritoccata a mano sul DB di prova).
+
+## Step 43 · Allenamento attivo (Gym V2, prompt 3, ADR-098)
+- [x] Domanda "partita" all'avvio e regole `matchRules` dalla scheda; avvio → riscaldamento spuntabile → serie → riepilogo.
+- [x] Serie con un tocco (valori dall'ultima volta, stepper per attrezzo, RIR reale 0-4, dolore, nota), annulla ultima serie.
+- [x] Recupero da orari, +30 s, bip a fine; superserie alternate con serie diverse; guida del tempo.
+- [x] Doppia progressione, record con badge, sostituzione attrezzo, riordino, pausa/riprendi, aggiungi esercizio, riepilogo (durata, volume, serie per muscolo, record).
+- [ ] Da provare sull'iPhone: timer con app in secondo piano 5 min, kill dell'app a metà serie.
+
 ## Step 36 · Schede di allenamento (Fase 4, ADR-090)
 Fare: migrazione 016; Palestra → Schede: crea (nome, giorni, giorno della settimana facoltativo), esercizi per giorno scelti per gruppo muscolare, serie con − e +, ripetizioni e peso per serie (dal ritocco ADR-092), recupero, nota, riordino, duplica giorno e scheda, archivia, elimina. Passaggi tuoi: nessuno (la 016 la applico io). Non c'è nessun tempo di recupero di partenza: serve una fonte (Fase 7).
 Accettazione:

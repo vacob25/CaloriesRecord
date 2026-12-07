@@ -33,7 +33,8 @@ test('Step 31 · richieste alla rete: apertura, ritorno, tipo di giorno, nuova p
 
   check(count(requests, 'GET profiles') === 1, `apertura di Oggi: il profilo si scarica una volta sola (${count(requests, 'GET profiles')})`)
   check(count(requests, 'GET weight_logs') <= 3, `apertura di Oggi: le pesate al massimo 3 volte, prima 5 (${count(requests, 'GET weight_logs')})`)
-  check(requests.length <= 16, `apertura di Oggi: al massimo 16 richieste in tutto, prima 20 (${requests.length})`)
+  // 17 = le 16 di prima + l'allenamento aperto (barra "Allenamento in corso" e chiusura automatica nella stessa lettura, ADR-102).
+  check(requests.length <= 17, `apertura di Oggi: al massimo 17 richieste in tutto, prima 20 (${requests.length})`)
 
   // Ritorno nell'app subito dopo: i dati che cambiano solo con le nostre scritture sono ancora freschi.
   requests.length = 0

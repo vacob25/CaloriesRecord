@@ -18,7 +18,7 @@ test('Step 36 · schede: crea, aggiungi esercizi, modifica, riordina, duplica, a
   await login(p)
 
   await p.getByRole('link', { name: 'Palestra', exact: true }).click()
-  await p.getByRole('link', { name: /^Schede/ }).click()
+  await p.getByRole('link', { name: 'Le mie schede' }).click()
   await p.getByText('Nessuna scheda').waitFor()
   await p.getByRole('link', { name: '+ Nuova scheda' }).click()
 

@@ -23,6 +23,7 @@ export function SessionsScreen() {
               <Link to={`/palestra/allenamento/${session.id}`} className={`${cardClass} flex min-h-16 flex-col justify-center px-4 py-3`}>
                 <span className="text-[17px] font-extrabold leading-snug">
                   {session.dayName ?? 'Allenamento libero'}
+                  {session.status === 'auto_closed_draft' && <span className="ml-2 rounded-full bg-raised px-2 py-0.5 align-middle text-[11px] font-bold text-ink-2">Da confermare</span>}
                   {session.endedAt === null && <span className="ml-2 rounded-full bg-green-tint px-2 py-0.5 align-middle text-[11px] font-bold text-green-dark">In corso</span>}
                 </span>
                 <span className="text-[13px] text-muted">

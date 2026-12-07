@@ -132,3 +132,38 @@ describe('buildCoachSession', () => {
     expect([squat.equipment, squat.primaryMuscles, squat.secondaryMuscles]).toEqual(['barbell', ['glutes'], ['hamstrings']])
   })
 })
+
+describe('buildCoachSession · legame con il piano (ADR-097)', () => {
+  it('porta chiave della scheda, seduta, settimana, superserie e muscolo del piano', () => {
+    const planned = planCoachSession(program, lunedi, 2)
+    const session = buildCoachSession({ id: 's2', date: '2026-01-12', now: '2026-01-12T08:00:00.000Z', program, session: lunedi, week: 2, planned, resolved: planned.map(() => ({ catalogId: null, userExerciseId: 'u', exercise: null })), last: new Map() }, newId)
+    expect([session.status, session.planKey, session.planSessionId, session.weekIndex, session.lastActivityAt, session.pauses]).toEqual(['active', 'blocco-di-prova', 'lunedi', 2, '2026-01-12T08:00:00.000Z', []])
+    expect(session.exercises.map((e) => [e.planExerciseId, e.planMuscle, e.supersetGroup])).toEqual([['salto', 'salti', null], ['squat', 'gambe', null], ['calf', 'gambe', 'A']])
+  })
+})
+
+describe('planCoachSession con partita dura', () => {
+  it('senza regola il piano non cambia', () => {
+    const base = planCoachSession(program, lunedi, 1)
+    expect(planCoachSession(program, lunedi, 1, null)).toEqual(base)
+    expect(planCoachSession(program, lunedi, 1, 'inesistente')).toEqual(base)
+  })
+  it('sposta il RIR e cambia le serie solo sugli esercizi della regola, con il motivo nella nota', () => {
+    const rule = program.matchRules[0]!
+    const base = planCoachSession(program, lunedi, 1)
+    const hard = planCoachSession(program, lunedi, 1, rule.id)
+    const index = lunedi.exercises.findIndex((item) => item.id === 'squat')
+    expect(hard[index]!.note).toContain(rule.hardLabel)
+    expect(hard[index]!.note).not.toEqual(base[index]!.note)
+    expect(hard[index]!.sets).toBe(base[index]!.sets)
+    const jump = lunedi.exercises.findIndex((item) => item.id === 'salto')
+    expect(hard[jump]!.sets).toBe(2)
+    expect(hard[jump]!.note).toContain('serie')
+    lunedi.exercises.forEach((item, position) => {
+      if (item.id !== 'squat' && item.id !== 'salto') expect(hard[position]).toEqual(base[position])
+    })
+  })
+  it('la regola di un\'altra seduta è ignorata', () => {
+    expect(planCoachSession(program, giovedi, 1, program.matchRules[0]!.id)).toEqual(planCoachSession(program, giovedi, 1))
+  })
+})

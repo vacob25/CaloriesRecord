@@ -6,7 +6,10 @@ import { CoachProgramsScreen } from '../features/coach/CoachProgramsScreen'
 import { ExerciseFormScreen } from '../features/gym/ExerciseFormScreen'
 import { ExerciseScreen } from '../features/gym/ExerciseScreen'
 import { ExercisesScreen } from '../features/gym/ExercisesScreen'
-import { GymScreen } from '../features/gym/GymScreen'
+import { GymHome } from '../features/gym-mode/GymHome'
+import { GymLayout } from '../features/gym-mode/GymLayout'
+import { GymSettingsScreen } from '../features/gym-mode/GymSettingsScreen'
+import { ProgressScreen } from '../features/gym-mode/ProgressScreen'
 import { SessionScreen } from '../features/gym/SessionScreen'
 import { SessionsScreen } from '../features/gym/SessionsScreen'
 import { StartSessionScreen } from '../features/gym/StartSessionScreen'
@@ -60,6 +63,37 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    // Modalità Palestra (ADR-096): layout proprio, senza la barra inferiore dell'app.
+    path: '/palestra',
+    errorElement: <RouteError />,
+    element: (
+      <RequireAuth>
+        <ProfileGate>
+          <GymLayout />
+        </ProfileGate>
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <GymHome /> },
+      { path: 'progressi', element: <ProgressScreen /> },
+      { path: 'impostazioni', element: <GymSettingsScreen /> },
+      { path: 'allenamento/nuovo', element: <StartSessionScreen /> },
+      { path: 'allenamento/:id', element: <SessionScreen /> },
+      { path: 'allenamenti', element: <SessionsScreen /> },
+      { path: 'schede', element: <PlansScreen /> },
+      { path: 'schede/nuova', element: <PlanFormScreen /> },
+      { path: 'schede/:planId', element: <PlanScreen /> },
+      { path: 'schede/:planId/giorno/:dayId', element: <PlanDayScreen /> },
+      { path: 'scheda-coach', element: <CoachProgramsScreen /> },
+      { path: 'scheda-coach/:id', element: <CoachProgramScreen /> },
+      { path: 'esercizi', element: <ExercisesScreen /> },
+      { path: 'esercizi/nuovo', element: <ExerciseFormScreen mode="new" /> },
+      { path: 'esercizi/:key', element: <ExerciseScreen /> },
+      { path: 'esercizi/:key/modifica', element: <ExerciseFormScreen mode="edit" /> },
+      { path: '*', element: <Navigate to="/palestra" replace /> },
+    ],
+  },
+  {
     path: '/',
     errorElement: <RouteError />,
     element: (
@@ -71,20 +105,6 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <TodayScreen /> },
-      { path: 'palestra', element: <GymScreen /> },
-      { path: 'palestra/allenamento/nuovo', element: <StartSessionScreen /> },
-      { path: 'palestra/allenamento/:id', element: <SessionScreen /> },
-      { path: 'palestra/allenamenti', element: <SessionsScreen /> },
-      { path: 'palestra/schede', element: <PlansScreen /> },
-      { path: 'palestra/schede/nuova', element: <PlanFormScreen /> },
-      { path: 'palestra/schede/:planId', element: <PlanScreen /> },
-      { path: 'palestra/schede/:planId/giorno/:dayId', element: <PlanDayScreen /> },
-      { path: 'palestra/scheda-coach', element: <CoachProgramsScreen /> },
-      { path: 'palestra/scheda-coach/:id', element: <CoachProgramScreen /> },
-      { path: 'palestra/esercizi', element: <ExercisesScreen /> },
-      { path: 'palestra/esercizi/nuovo', element: <ExerciseFormScreen mode="new" /> },
-      { path: 'palestra/esercizi/:key', element: <ExerciseScreen /> },
-      { path: 'palestra/esercizi/:key/modifica', element: <ExerciseFormScreen mode="edit" /> },
       { path: 'cibi', element: <FoodsScreen /> },
       { path: 'cibi/nuovo', element: <FoodFormScreen /> },
       { path: 'cibi/ricette/nuova', element: <RecipeFormScreen /> },

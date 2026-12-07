@@ -8,6 +8,10 @@ import { DEFAULT_SETS, type PlanDay, type PlanExercise, resolveExercise } from '
 
 export type SetKind = 'warmup' | 'normal' | 'drop'
 export type ExerciseStatus = 'todo' | 'done' | 'skipped'
+/** Stato dell'allenamento (ADR-097). In corso = planned, active, paused (senza `endedAt`); le altre sono finite. */
+export type SessionStatus = 'planned' | 'active' | 'paused' | 'auto_closed_draft' | 'completed' | 'discarded'
+export const OPEN_STATUSES: readonly SessionStatus[] = ['planned', 'active', 'paused']
+export const isOpen = (status: SessionStatus): boolean => OPEN_STATUSES.includes(status)
 
 export const SET_KIND_LABEL: Record<SetKind, string> = { warmup: 'Riscaldamento', normal: 'Normale', drop: 'Drop set' }
 export const STATUS_LABEL: Record<ExerciseStatus, string> = { todo: 'Da fare', done: 'Fatto', skipped: 'Saltato' }
@@ -22,6 +26,11 @@ export interface SessionSet {
   done: boolean
   /** ISO 8601, presente solo se la serie è spuntata. */
   completedAt: string | null
+  /** RIR reale (ripetizioni in riserva) dichiarato a fine serie; null = non detto. */
+  rir: number | null
+  note: string
+  /** Fastidio o dolore segnalato su questa serie. */
+  pain: boolean
 }
 
 export interface SessionExercise {
@@ -39,7 +48,18 @@ export interface SessionExercise {
   plannedRestSeconds: number | null
   status: ExerciseStatus
   note: string
+  /** Lettera della superserie ("A"), null se l'esercizio è da solo. */
+  supersetGroup: string | null
+  /** Esercizio e muscolo del piano (scheda del coach): le serie dirette si contano sul muscolo del piano. */
+  planExerciseId: string | null
+  planMuscle: string | null
   sets: SessionSet[]
+}
+
+/** Una pausa: l'ultima senza `to` è in corso. Orari ISO 8601 (UTC). */
+export interface Pause {
+  from: string
+  to: string | null
 }
 
 export interface Session {
@@ -53,6 +73,15 @@ export interface Session {
   planName: string | null
   dayName: string | null
   note: string
+  status: SessionStatus
+  /** Ultima serie spuntata, esercizio aggiunto o modificato, ripresa: serve alla chiusura automatica (prompt 4). */
+  lastActivityAt: string
+  pauses: Pause[]
+  /** Scheda del coach e seduta da cui nasce (null per una sessione libera o da scheda personale). */
+  planKey: string | null
+  planSessionId: string | null
+  /** Settimana del blocco (1-based), calcolata dalla data. */
+  weekIndex: number | null
   exercises: SessionExercise[]
 }
 
@@ -112,6 +141,9 @@ export function prefillSets(
       reps: reference?.reps ?? planned.repsPerSet[index] ?? planned.repsMin,
       done: false,
       completedAt: null,
+      rir: null,
+      note: '',
+      pain: false,
     }
   })
 }
@@ -164,6 +196,9 @@ export function buildSession(input: BuildSessionInput, newId: () => string): Ses
       plannedRestSeconds: item.restSeconds,
       status: 'todo',
       note: '',
+      supersetGroup: null,
+      planExerciseId: null,
+      planMuscle: null,
       sets: prefillSets(item, input.last.get(lastKey(item)), newId),
     })
   }
@@ -177,6 +212,12 @@ export function buildSession(input: BuildSessionInput, newId: () => string): Ses
     planName: input.plan?.name ?? null,
     dayName: input.day?.name ?? null,
     note: '',
+    status: 'active',
+    lastActivityAt: input.now,
+    pauses: [],
+    planKey: null,
+    planSessionId: null,
+    weekIndex: null,
     exercises,
   }
 }
@@ -200,6 +241,9 @@ export function newExerciseFor(exercise: Exercise, position: number, last: LastT
     plannedRestSeconds: null,
     status: 'todo',
     note: '',
+    supersetGroup: null,
+    planExerciseId: null,
+    planMuscle: null,
     sets: Array.from({ length: count }, (_, index) => ({
       id: newId(),
       number: index + 1,
@@ -208,6 +252,9 @@ export function newExerciseFor(exercise: Exercise, position: number, last: LastT
       reps: work[index]?.reps ?? work[work.length - 1]?.reps ?? null,
       done: false,
       completedAt: null,
+      rir: null,
+      note: '',
+      pain: false,
     })),
   }
 }
@@ -229,7 +276,7 @@ export function findSet(session: Session, setId: string): { exercise: SessionExe
   return null
 }
 
-export function updateSet(session: Session, setId: string, patch: Partial<Pick<SessionSet, 'kind' | 'weightKg' | 'reps'>>): Session {
+export function updateSet(session: Session, setId: string, patch: Partial<Pick<SessionSet, 'kind' | 'weightKg' | 'reps' | 'rir' | 'note' | 'pain'>>): Session {
   const found = findSet(session, setId)
   if (!found) return session
   return mapExercise(session, found.exercise.id, (exercise) => ({ ...exercise, sets: exercise.sets.map((set) => (set.id === setId ? { ...set, ...patch } : set)) }))
@@ -257,7 +304,7 @@ export function addSet(session: Session, exerciseId: string, newId: () => string
     const previous = exercise.sets[exercise.sets.length - 1]
     return {
       ...exercise,
-      sets: [...exercise.sets, { id: newId(), number: exercise.sets.length + 1, kind: previous?.kind === 'warmup' ? 'normal' : (previous?.kind ?? 'normal'), weightKg: previous?.weightKg ?? null, reps: previous?.reps ?? null, done: false, completedAt: null }],
+      sets: [...exercise.sets, { id: newId(), number: exercise.sets.length + 1, kind: previous?.kind === 'warmup' ? 'normal' : (previous?.kind ?? 'normal'), weightKg: previous?.weightKg ?? null, reps: previous?.reps ?? null, done: false, completedAt: null, rir: null, note: '', pain: false }],
     }
   })
 }
@@ -284,7 +331,54 @@ export function removeExercise(session: Session, exerciseId: string): Session {
   return { ...session, exercises: session.exercises.filter((exercise) => exercise.id !== exerciseId).map((exercise, position) => ({ ...exercise, position })) }
 }
 
-export const finishSession = (session: Session, now: string): Session => ({ ...session, endedAt: session.endedAt ?? now })
+/** Termina l'allenamento (confermato). Se era in pausa, la pausa si chiude alla fine. */
+export const finishSession = (session: Session, now: string): Session => {
+  const ended = session.endedAt ?? now
+  return { ...session, endedAt: ended, status: 'completed', pauses: closePauses(session.pauses, ended), lastActivityAt: laterOf(session.lastActivityAt, now) }
+}
+
+// ── Attività e pause ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Il più recente dei due orari ISO; un orario non valido o più vecchio (orologio indietro, cambio fuso) non fa mai tornare indietro. */
+export function laterOf(current: string, candidate: string): string {
+  const a = Date.parse(current)
+  const b = Date.parse(candidate)
+  if (Number.isNaN(b)) return current
+  if (Number.isNaN(a)) return candidate
+  return b > a ? candidate : current
+}
+
+/** Registra un'attività (serie, esercizio aggiunto o modificato, ripresa): `lastActivityAt` avanza, mai all'indietro. */
+export const touchActivity = (session: Session, now: string): Session => {
+  const next = laterOf(session.lastActivityAt, now)
+  return next === session.lastActivityAt ? session : { ...session, lastActivityAt: next }
+}
+
+const closePauses = (pauses: readonly Pause[], at: string): Pause[] => pauses.map((pause) => (pause.to === null ? { ...pause, to: at } : pause))
+
+/** Mette in pausa un allenamento in corso. Già in pausa o finito: invariato. */
+export function pauseSession(session: Session, now: string): Session {
+  if (session.status !== 'active') return session
+  return { ...session, status: 'paused', pauses: [...session.pauses, { from: now, to: null }] }
+}
+
+/** Riprende dalla pausa: chiude la pausa e conta come attività. */
+export function resumeSession(session: Session, now: string): Session {
+  if (session.status !== 'paused') return session
+  return touchActivity({ ...session, status: 'active', pauses: closePauses(session.pauses, now) }, now)
+}
+
+/** Secondi di pausa fino a `until` (le pause in corso contano fino a `until`; pause incoerenti si ignorano). */
+export function pausedSeconds(pauses: readonly Pause[], until: string): number {
+  const end = Date.parse(until)
+  let total = 0
+  for (const pause of pauses) {
+    const from = Date.parse(pause.from)
+    const to = Math.min(pause.to === null ? end : Date.parse(pause.to), end)
+    if (!Number.isNaN(from) && !Number.isNaN(to) && to > from) total += (to - from) / 1000
+  }
+  return Math.floor(total)
+}
 
 // ── Timer e riepilogo ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -309,9 +403,10 @@ export function formatClock(totalSeconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`
 }
 
-/** Secondi dall'inizio dell'allenamento (alla fine, se è finito). */
+/** Secondi di allenamento dall'inizio (alla fine, se è finito), tolte le pause: calcolato da orari, mai da un contatore. */
 export function sessionElapsedSeconds(session: Session, now: string): number {
-  return Math.max(0, Math.floor((Date.parse(session.endedAt ?? now) - Date.parse(session.startedAt)) / 1000))
+  const end = session.endedAt ?? now
+  return Math.max(0, Math.floor((Date.parse(end) - Date.parse(session.startedAt)) / 1000) - pausedSeconds(session.pauses, end))
 }
 
 export interface SessionSummary {
@@ -335,7 +430,7 @@ export function summarizeSession(session: Session, now: string): SessionSummary 
     workSets: sets.filter((set) => set.kind !== 'warmup').length,
     warmupSets: sets.filter((set) => set.kind === 'warmup').length,
     skippedNames: session.exercises.filter((exercise) => exercise.status === 'skipped').map((exercise) => exercise.name),
-    minutes: Math.max(0, Math.floor((Date.parse(session.endedAt ?? now) - Date.parse(session.startedAt)) / 60_000)),
+    minutes: Math.floor(sessionElapsedSeconds(session, now) / 60),
   }
 }
 

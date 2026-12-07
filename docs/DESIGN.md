@@ -119,8 +119,20 @@ Pagina pubblica, leggibile anche senza login (`/privacy`): avviso in testa "Test
 ### Palestra · Allenamento (Fase 5a)
 Pulsante principale "Inizia allenamento" / "Riprendi allenamento: <giorno>". Sessione: gruppo "Tempi" (durata, ultimo recupero), riga "Fatti · saltati · da fare · serie di lavoro", un riquadro per esercizio con stato Da fare/Fatto/Saltato (`aria-pressed`), righe serie con kg e rip. (salvati all'uscita dal campo), spunta ✓, tipo, "Togli", "+ Aggiungi serie", nota. "Termina allenamento" apre una conferma che elenca gli esercizi saltati; "Scarta" richiede due tocchi. Sessione conclusa: riepilogo in sola lettura.
 
+### Palestra · Modalità Palestra (Gym V2, ADR-096)
+Schermo intero senza la barra dell'app, tema scuro (`[data-gym]`, stessi nomi di token, valori scuri; accento ciano; **rosso e ambra riservati alla mappa muscolare**). Home Gym: X in alto verso Oggi, card "Oggi" con "Avvia", striscia Lun-Dom (palestra/calcio/partita/riposo, oggi evidenziato, il significato sta anche nel testo), statistiche con anello, segnaposto mappa, accessi a schede ed esercizi. Barra Home · Progressi · Scheda · Storico solo nelle schermate di primo livello. Numeri (kg, rip., timer) in font condensato con cifre di larghezza fissa. Nell'app principale la mini-barra "Allenamento in corso · mm:ss" sta sopra la barra inferiore.
+
+### Palestra · Impostazioni (Gym V2, ADR-102)
+Icona a cursori accanto alla X nella Home Gym → `/palestra/impostazioni`: scelte a pulsanti (chiusura automatica 2/3/4/6 ore, +15/30/60 s), interruttori (suono, vibrazione, animazioni, schermo acceso) e un menu per il gradino del carico di ogni attrezzo con il predefinito indicato. Animazioni spente = `data-motion="off"` sul layout: niente animazioni né transizioni, come con "riduci movimento". Chip delle serie nell'elenco esercizi almeno 44 × 44 px; il nome per VoiceOver contiene il testo visibile ("Serie 1 fatta: 40×8"). La mini-barra dice "Allenamento in pausa" e non conta il tempo delle pause.
+
 ## Stati comuni
 Caricamento = scheletro con la stessa forma del contenuto. Errore = messaggio + "Riprova". Vuoto = frase + azione. Offline = banner "Serve la connessione". L'avviso "Nuova versione disponibile" (Aggiorna / Dopo) sta sopra l'avviso "Aggiunto · Annulla": i due non si sovrappongono mai.
 
 ## Icone e logo
 Icone a tratto (stroke 2, angoli arrotondati), stile uniforme. Icona dell'app: forma semplice su fondo `--green`, senza testo; 192, 512 (anche maskable) e 180 px per iOS.
+### Palestra · Mappa del corpo (ADR-100)
+Token: `heat-none` (grigio), `amber` (giallo, sempre con tratteggio a 45°), `heat` (rosso), `heat-strong` (rosso intenso con bordo). Figura 200×380 con 15 regioni; fronte/retro con due pulsanti da 44 px o scorrimento; le regioni compaiono in sequenza (450 ms, spento con riduci movimento). Sotto: legenda, pannello del muscolo e elenco di tutti i muscoli con serie/target/%.
+
+### Palestra · Allenamento attivo (Gym V2, ADR-098)
+Dall'alto: durata e Pausa; riscaldamento spuntabile (si chiude quando è tutto spuntato); barra del recupero (conto alla rovescia, +30 s, Salta; a metà superserie "Subito [esercizio]"); badge record che "salta" una volta (spento con riduci movimento); scheda della serie da fare con stepper − / + da 56 px, RIR 0-4+, Segna dolore, Nota e un grande "Fatto" (una serie = al massimo 2 tocchi: RIR facoltativo + Fatto); poi l'elenco esercizi con pallini delle serie, ↑ ↓ e menu ⋯ (sostituisci, salta, togli). Il segnale di fine recupero è un bip; la vibrazione è solo un extra.
+

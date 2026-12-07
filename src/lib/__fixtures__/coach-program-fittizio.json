@@ -323,5 +323,37 @@
       }
     ],
     "videoNote": "Inquadratura laterale di prova."
+  },
+  "matchRules": [
+    {
+      "id": "partita-dura",
+      "label": "Partita di prova",
+      "question": "Hai giocato una partita ieri?",
+      "sessionId": "lunedi",
+      "hardLabel": "Sì, molto dura",
+      "adjustments": [
+        {
+          "exerciseId": "squat",
+          "rirDelta": 1
+        },
+        {
+          "exerciseId": "salto",
+          "sets": 2
+        }
+      ],
+      "holdLoads": true
+    }
+  ],
+  "blockTest": {
+    "exerciseIds": [
+      "salto",
+      "croci"
+    ],
+    "fromWeek": 1,
+    "toWeek": 2
+  },
+  "signals": {
+    "sleepLowHours": 6,
+    "fatigueHigh": 8
   }
 }

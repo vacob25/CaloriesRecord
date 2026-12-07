@@ -6,17 +6,22 @@ import {
   addSet,
   appendExercise,
   finishSession,
+  pauseSession,
+  resumeSession,
   removeExercise,
   removeSet,
   setExerciseNote,
   setStatus,
   toggleSetDone,
+  touchActivity,
   updateSet,
   type ExerciseStatus,
+  type LastTime,
   type Session,
   type SessionExercise,
   type SetKind,
 } from '../lib/workoutSession'
+import { moveExercise, substituteExercise, type Replacement } from '../lib/workoutFlow'
 import { newId } from './ids'
 import { errorMessage } from './dbErrors'
 import {
@@ -26,6 +31,7 @@ import {
   getSession,
   insertSessionExercise,
   saveExerciseFields,
+  saveExerciseRows,
   saveSessionFields,
   saveSets,
 } from './workoutSessions'
@@ -50,8 +56,10 @@ export function useSessionEditor(id: string | undefined) {
       if (!id) return
       const previous = client.getQueryData<Session | null>(sessionKey(id))
       if (!previous) return
-      const next = change(previous)
-      if (next === previous) return
+      const changed = change(previous)
+      if (changed === previous) return
+      // Ogni modifica è attività: `lastActivityAt` avanza (anche sul server, per un trigger della migrazione 021).
+      const next = touchActivity(changed, new Date().toISOString())
       client.setQueryData(sessionKey(id), next)
       setSaveError(null)
       setPending((count) => count + 1)
@@ -80,7 +88,7 @@ export function useSessionEditor(id: string | undefined) {
     saveError,
     clearSaveError: () => setSaveError(null),
 
-    setValues: (setId: string, patch: { weightKg?: number | null; reps?: number | null; kind?: SetKind }, exerciseId: string) =>
+    setValues: (setId: string, patch: { weightKg?: number | null; reps?: number | null; kind?: SetKind; rir?: number | null; note?: string; pain?: boolean }, exerciseId: string) =>
       edit((session) => updateSet(session, setId, patch), (next) => saveSets(exerciseId, exerciseOf(next, exerciseId).sets.filter((set) => set.id === setId))),
 
     toggleDone: (setId: string, exerciseId: string) =>
@@ -120,7 +128,24 @@ export function useSessionEditor(id: string | undefined) {
 
     setSessionNote: (note: string) => edit((session) => ({ ...session, note }), (next) => saveSessionFields(next.id, { note })),
 
-    finish: () => edit((session) => finishSession(session, new Date().toISOString()), (next) => saveSessionFields(next.id, { endedAt: next.endedAt })),
+    pause: () => edit((session) => pauseSession(session, new Date().toISOString()), (next) => saveSessionFields(next.id, { status: next.status, pauses: next.pauses })),
+
+    resume: () => edit((session) => resumeSession(session, new Date().toISOString()), (next) => saveSessionFields(next.id, { status: next.status, pauses: next.pauses })),
+
+    /** Sposta un esercizio su (−1) o giù (+1). */
+    move: (exerciseId: string, direction: -1 | 1) => edit((session) => moveExercise(session, exerciseId, direction), (next) => saveExerciseRows(next.id, next.exercises)),
+
+    /** Attrezzo occupato: l'esercizio diventa un altro ma resta quello del piano; la sostituzione si ricorda nella nota. */
+    substitute: (exerciseId: string, replacement: Replacement, last: LastTime | undefined) =>
+      edit(
+        (session) => substituteExercise(session, exerciseId, replacement, last),
+        async (next) => {
+          await saveExerciseRows(next.id, [exerciseOf(next, exerciseId)])
+          await saveSets(exerciseId, exerciseOf(next, exerciseId).sets)
+        },
+      ),
+
+    finish: () => edit((session) => finishSession(session, new Date().toISOString()), (next) => saveSessionFields(next.id, { endedAt: next.endedAt, status: next.status, pauses: next.pauses })),
 
     /** Elimina la sessione intera (si perde tutto). */
     discard: async () => {
